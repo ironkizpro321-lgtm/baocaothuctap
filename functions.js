@@ -266,14 +266,16 @@ function updateAuthUI() {
     if (authSection && isLoggedIn) {
         const userIdentifier = currentUser.displayName || currentUser.email; // Ưu tiên hiển thị Tên, nếu không có thì mới hiện email
         const adminBtn = isAdmin ? `<button onclick="showAdminPanel()" style="background: linear-gradient(135deg, #f59e0b, #d97706); color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2);"><i class="fas fa-cogs"></i> Admin Panel</button>` : '';
+        const accountSettingsBtn = `<button type="button" class="account-settings-trigger" onclick="openAccountSettings()" title="Cài đặt tài khoản"><i class="fas fa-user-cog"></i><span> Cài đặt</span></button>`;
         authSection.innerHTML = `
             <div style="background: #1e293b; color:white; padding: 8px 15px; border-radius: 8px; display:flex; gap:10px; align-items:center;">
                 <span onclick="showBalanceHistory()" style="cursor:pointer; border-right: 1px solid #475569; padding-right: 10px;">
                     <i class="fas fa-wallet" style="color:#10b981"></i> ${userBalance ? userBalance.toLocaleString() : 0}đ
                 </span>
                 <span><i class="fas fa-user-circle"></i> ${userIdentifier}</span>
+                ${accountSettingsBtn}
                 ${adminBtn}
-                <button onclick="logout()" style="background:#f87171; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer">Thoát</button>
+                <button type="button" onclick="logout()" style="background:#f87171; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer">Thoát</button>
             </div>`;
     } else if (authSection) {
         // Hiển thị lại nút Đăng nhập khi ở trạng thái khách
@@ -281,6 +283,99 @@ function updateAuthUI() {
             <button onclick="toggleModal('auth-modal')" style="background: rgba(255,255,255,0.2); color: white; border: none; padding: 10px 22px; border-radius: 4px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">
                 <i class="fas fa-user-circle"></i> <span>Đăng nhập</span>
             </button>`;
+    }
+}
+
+function openAccountSettings() {
+    if (!isLoggedIn || !currentUser) {
+        showToast("Vui lòng đăng nhập để đổi thông tin tài khoản.", "error");
+        return;
+    }
+
+    document.getElementById('account-settings-form').reset();
+    document.getElementById('account-display-name').value = currentUser.displayName || '';
+    document.getElementById('account-settings-email').textContent = currentUser.email || '';
+    document.getElementById('account-settings-modal').style.display = 'block';
+}
+
+async function saveAccountSettings(event) {
+    event.preventDefault();
+    if (!isLoggedIn || !currentUser) {
+        showToast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "error");
+        return;
+    }
+
+    const newDisplayName = document.getElementById('account-display-name').value.trim();
+    const currentPassword = document.getElementById('account-current-password').value;
+    const newPassword = document.getElementById('account-new-password').value;
+    const confirmPassword = document.getElementById('account-confirm-password').value;
+    const wantsPasswordChange = Boolean(currentPassword || newPassword || confirmPassword);
+    const wantsNameChange = Boolean(newDisplayName) && newDisplayName !== (currentUser.displayName || '');
+
+    if (!wantsPasswordChange && !wantsNameChange) {
+        showToast("Chưa có thông tin nào thay đổi.", "info");
+        return;
+    }
+
+    if (wantsPasswordChange) {
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            showToast("Vui lòng điền đủ mật khẩu hiện tại, mật khẩu mới và xác nhận.", "error");
+            return;
+        }
+        if (newPassword.length < 6) {
+            showToast("Mật khẩu mới phải có ít nhất 6 ký tự.", "error");
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            showToast("Mật khẩu mới và phần xác nhận không khớp.", "error");
+            return;
+        }
+        if (!currentUser.email) {
+            showToast("Tài khoản này không hỗ trợ đổi mật khẩu bằng email.", "error");
+            return;
+        }
+    }
+
+    let passwordUpdated = false;
+    let profileDocumentUpdated = false;
+    try {
+        if (wantsPasswordChange) {
+            const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, currentPassword);
+            await currentUser.reauthenticateWithCredential(credential);
+            await currentUser.updatePassword(newPassword);
+            passwordUpdated = true;
+        }
+
+        if (wantsNameChange) {
+            await db.collection('users').doc(currentUser.uid).set({ displayName: newDisplayName }, { merge: true });
+            profileDocumentUpdated = true;
+            await currentUser.updateProfile({ displayName: newDisplayName });
+            currentUser = firebase.auth().currentUser;
+        }
+
+        updateAuthUI();
+        document.getElementById('account-settings-form').reset();
+        toggleModal('account-settings-modal');
+        showToast("Đã cập nhật thông tin tài khoản thành công!");
+    } catch (error) {
+        console.error("Lỗi khi cập nhật tài khoản:", error);
+
+        if (profileDocumentUpdated && passwordUpdated) {
+            updateAuthUI();
+            showToast("Đã đổi mật khẩu và lưu tên vào Firestore, nhưng chưa cập nhật tên tài khoản. Hãy thử lưu lại tên.", "error");
+        } else if (profileDocumentUpdated) {
+            showToast("Đã lưu tên vào Firestore, nhưng chưa cập nhật tên tài khoản. Hãy thử lưu lại tên.", "error");
+        } else if (passwordUpdated) {
+            showToast("Đã đổi mật khẩu, nhưng cập nhật tên hiển thị không thành công.", "error");
+        } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+            showToast("Mật khẩu hiện tại không chính xác.", "error");
+        } else if (error.code === 'auth/requires-recent-login') {
+            showToast("Phiên đăng nhập đã cũ. Hãy đăng xuất, đăng nhập lại rồi thử tiếp.", "error");
+        } else if (error.code === 'auth/weak-password') {
+            showToast("Mật khẩu mới phải có ít nhất 6 ký tự.", "error");
+        } else {
+            showToast(`Không thể cập nhật tài khoản: ${error.message}`, "error");
+        }
     }
 }
 

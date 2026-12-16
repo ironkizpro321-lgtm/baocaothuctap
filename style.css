@@ -1231,3 +1231,102 @@ body.dark-theme .wallet-deposit-heading p {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.account-settings-trigger {
+    padding: 5px 8px;
+    border: 1px solid #64748b;
+    border-radius: 5px;
+    background: #334155;
+    color: #fff;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.account-settings-trigger:hover {
+    background: #475569;
+}
+
+.account-settings-content {
+    width: 460px;
+    max-width: 95%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.account-settings-title {
+    margin-bottom: 12px;
+    color: var(--primary);
+}
+
+.account-settings-email {
+    margin-bottom: 18px;
+    color: #64748b;
+    overflow-wrap: anywhere;
+}
+
+.account-settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.account-settings-form label {
+    font-weight: 600;
+}
+
+.account-settings-form input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    outline: none;
+}
+
+.account-settings-form input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(237, 28, 36, 0.12);
+}
+
+.account-password-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.account-password-section h3 {
+    margin: 0;
+}
+
+.account-password-section p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+body.dark-theme .account-settings-form input {
+    border-color: #475569;
+    background: #1e293b;
+    color: #f1f5f9;
+}
+
+body.dark-theme .account-settings-email,
+body.dark-theme .account-password-section p {
+    color: #cbd5e1;
+}
+
+body.dark-theme .account-password-section {
+    border-color: #475569;
+}
+
+@media (max-width: 480px) {
+    .account-settings-trigger span {
+        display: none;
+    }
+
+    .account-settings-content {
+        padding: 20px 15px !important;
+    }
+}
