@@ -1330,3 +1330,308 @@ body.dark-theme .account-password-section {
         padding: 20px 15px !important;
     }
 }
+
+.admin-users-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.admin-users-header h2 {
+    margin: 0;
+    color: #1e293b;
+}
+
+.admin-users-header p {
+    margin-top: 5px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.admin-user-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.admin-user-controls input,
+.admin-user-controls select {
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: white;
+    color: #1e293b;
+    font: inherit;
+    font-size: 13px;
+}
+
+.admin-user-controls input {
+    width: min(280px, 30vw);
+}
+
+.admin-user-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.admin-user-stats > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 13px;
+}
+
+.admin-user-stats strong {
+    color: #1e293b;
+    font-size: 18px;
+}
+
+.admin-user-list {
+    display: grid;
+    gap: 12px;
+}
+
+.admin-user-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: white;
+}
+
+.admin-user-card.is-banned {
+    border-color: #fca5a5;
+    background: #fef2f2;
+}
+
+.admin-user-identity {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.admin-user-avatar {
+    display: flex;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #b91c1c);
+    box-shadow: 0 4px 10px rgba(237, 28, 36, 0.2);
+    color: white;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.admin-user-card.is-banned .admin-user-avatar {
+    filter: grayscale(1);
+}
+
+.admin-user-details {
+    min-width: 0;
+}
+
+.admin-user-name {
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.admin-user-email,
+.admin-user-orders {
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.admin-user-status {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 9px;
+    vertical-align: middle;
+}
+
+.admin-user-status.is-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.admin-user-status.is-banned {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.admin-user-account {
+    flex: 0 0 auto;
+    text-align: right;
+}
+
+.admin-user-balance-label {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.admin-user-balance {
+    color: #059669;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.admin-user-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 7px;
+}
+
+.admin-user-action {
+    padding: 5px 9px;
+    border: 0;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.admin-user-action.balance {
+    background: #3b82f6;
+}
+
+.admin-user-action.ban {
+    background: #ef4444;
+}
+
+.admin-user-action.unban {
+    background: #10b981;
+}
+
+.admin-user-action:hover {
+    filter: brightness(0.92);
+}
+
+.admin-users-empty {
+    padding: 20px;
+    color: #64748b;
+    text-align: center;
+}
+
+body.dark-theme .admin-users-header h2,
+body.dark-theme .admin-user-name,
+body.dark-theme .admin-user-stats strong {
+    color: #f1f5f9;
+}
+
+body.dark-theme .admin-user-controls input,
+body.dark-theme .admin-user-controls select,
+body.dark-theme .admin-user-card {
+    border-color: #475569;
+    background: #1e293b;
+    color: #f1f5f9;
+}
+
+body.dark-theme .admin-user-card.is-banned {
+    background: #2b1717;
+}
+
+body.dark-theme .admin-user-stats > div {
+    border-color: #475569;
+    background: #1e293b;
+    color: #cbd5e1;
+}
+
+body.dark-theme .admin-user-status.is-active {
+    background: #14532d;
+    color: #bbf7d0;
+}
+
+body.dark-theme .admin-user-status.is-banned {
+    background: #7f1d1d;
+    color: #fecaca;
+}
+
+@media (max-width: 768px) {
+    .admin-panel-layout {
+        flex-direction: column !important;
+        height: 85vh !important;
+        gap: 10px !important;
+    }
+
+    .admin-panel-sidebar {
+        width: 100% !important;
+        min-height: 0;
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        gap: 6px !important;
+        padding: 10px !important;
+        border: 0 !important;
+        border-radius: 10px !important;
+    }
+
+    .admin-panel-sidebar h3 {
+        width: 100%;
+        margin: 0 0 4px !important;
+    }
+
+    .admin-panel-sidebar button {
+        flex: 1;
+        min-width: 70px;
+        padding: 8px 6px !important;
+        font-size: 11px;
+        text-align: center !important;
+    }
+
+    .admin-panel-content {
+        flex: 1 1 auto !important;
+        width: 100%;
+        min-width: 0;
+        padding-right: 4px !important;
+    }
+
+    .admin-users-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-user-controls {
+        flex-direction: column;
+    }
+
+    .admin-user-controls input {
+        width: 100%;
+    }
+
+    .admin-user-card {
+        align-items: stretch !important;
+        flex-direction: column !important;
+    }
+
+    .admin-user-account {
+        text-align: left;
+    }
+
+    .admin-user-actions {
+        justify-content: flex-start;
+    }
+}

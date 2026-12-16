@@ -677,9 +677,9 @@ async function showAdminPanel(tab = 'dashboard') {
 
     // Dựng khung Layout Admin Panel (Sidebar + Content)
     let html = `
-        <div style="display: flex; gap: 20px; height: 70vh;">
+        <div class="admin-panel-layout" style="display: flex; gap: 20px; height: 70vh;">
             <!-- Sidebar -->
-            <div style="width: 220px; background: #f8fafc; border-right: 1px solid #e2e8f0; padding: 15px; border-radius: 10px 0 0 10px; display: flex; flex-direction: column; gap: 8px;">
+            <div class="admin-panel-sidebar" style="width: 220px; background: #f8fafc; border-right: 1px solid #e2e8f0; padding: 15px; border-radius: 10px 0 0 10px; display: flex; flex-direction: column; gap: 8px;">
                 <h3 style="color: var(--primary); margin-bottom: 20px; font-size: 16px; text-align: center;"><i class="fas fa-shield-alt"></i> ADMIN PANEL</h3>
                 <button onclick="showAdminPanel('dashboard')" style="text-align: left; padding: 12px; border: none; background: ${tab === 'dashboard' ? 'var(--primary)' : 'transparent'}; color: ${tab === 'dashboard' ? 'white' : '#475569'}; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;"><i class="fas fa-chart-pie" style="width: 25px;"></i> Tổng quan</button>
                 <button onclick="showAdminPanel('orders')" style="text-align: left; padding: 12px; border: none; background: ${tab === 'orders' ? 'var(--primary)' : 'transparent'}; color: ${tab === 'orders' ? 'white' : '#475569'}; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;"><i class="fas fa-shopping-bag" style="width: 25px;"></i> Đơn hàng</button>
@@ -689,7 +689,7 @@ async function showAdminPanel(tab = 'dashboard') {
             </div>
             
             <!-- Nội dung chính -->
-            <div style="flex: 1; overflow-y: auto; padding-right: 15px;">
+            <div class="admin-panel-content" style="flex: 1; overflow-y: auto; padding-right: 15px;">
     `;
 
     // Tab 1: TỔNG QUAN
@@ -781,42 +781,75 @@ async function showAdminPanel(tab = 'dashboard') {
     }
     // Tab 3: KHÁCH HÀNG
     else if (tab === 'users') {
-        html += `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h2 style="margin: 0; color: #1e293b;">QUẢN LÝ KHÁCH HÀNG</h2>
-                    <input type="text" id="search-users" placeholder="Tìm tên khách hàng..." onkeyup="filterAdminUsers()" style="padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px; outline: none; font-size: 13px; width: 250px;">
-                 </div>`;
-        if (allUsers.length === 0) html += `<p>Chưa có khách hàng đăng ký.</p>`;
-        html += `<div style="display: grid; gap: 12px;">`;
-        allUsers.forEach(u => {
-            const balance = u.userBalance || 0;
-            const orderCount = u.purchaseHistory ? u.purchaseHistory.length : 0;
-            
-            const isBanned = u.isBanned === true;
-            const banBtnHtml = u.displayName !== 'admin' ? `<button onclick="toggleBanUser('${u.uid}', '${u.displayName}')" style="background: ${isBanned ? '#10b981' : '#ef4444'}; color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.2s;"><i class="fas ${isBanned ? 'fa-unlock' : 'fa-ban'}"></i> ${isBanned ? 'MỞ KHÓA' : 'KHÓA TK'}</button>` : '';
-            const bannedTag = isBanned ? `<span style="background: #fee2e2; color: #ef4444; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 5px; font-weight: bold;">BỊ KHÓA</span>` : '';
+        const totalUsers = allUsers.length;
+        const bannedUsers = allUsers.filter(user => user && user.isBanned === true).length;
+        const activeUsers = totalUsers - bannedUsers;
 
-            html += `
-            <div class="admin-user-card" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; border: 1px solid ${isBanned ? '#fca5a5' : '#e2e8f0'}; border-radius: 10px; background: ${isBanned ? '#fef2f2' : 'white'}; opacity: ${isBanned ? '0.85' : '1'};">
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <div style="width: 45px; height: 45px; background: linear-gradient(135deg, var(--primary), #b91c1c); color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px; font-weight: bold; box-shadow: 0 4px 10px rgba(237,28,36,0.2); filter: ${isBanned ? 'grayscale(1)' : 'none'};">
-                        ${(u.displayName || 'U').charAt(0).toUpperCase()}
-                    </div>
+        html += `
+            <section class="admin-users-page">
+                <div class="admin-users-header">
                     <div>
-                        <div style="font-weight: bold; font-size: 16px; color: #1e293b;">@${u.displayName} ${bannedTag}</div>
-                        <div style="font-size: 12px; color: #64748b; margin-top: 2px;"><i class="fas fa-shopping-bag"></i> Đã đặt: ${orderCount} đơn</div>
+                        <h2>QUẢN LÝ TÀI KHOẢN KHÁCH HÀNG</h2>
+                        <p>Xem thông tin, trạng thái và số dư tài khoản.</p>
+                    </div>
+                    <div class="admin-user-controls">
+                        <input type="search" id="search-users" aria-label="Tìm khách hàng theo tên hoặc email" placeholder="Tìm theo tên hoặc email..." oninput="filterAdminUsers()">
+                        <select id="user-status-filter" aria-label="Lọc theo trạng thái tài khoản" onchange="filterAdminUsers()">
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="active">Đang hoạt động</option>
+                            <option value="banned">Đã khóa</option>
+                        </select>
                     </div>
                 </div>
-                <div style="text-align: right;">
-                    <div style="font-size: 12px; color: #64748b; margin-bottom: 2px;">Số dư khả dụng</div>
-                    <div style="font-weight: 900; color: #10b981; font-size: 16px;">${balance.toLocaleString()}đ</div>
-                    <div style="display: flex; gap: 5px; justify-content: flex-end; margin-top: 6px;">
-                        <button onclick="adminAdjustBalance('${u.uid}', '${u.displayName}')" style="background: #3b82f6; color: white; border: none; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#2563eb'" onmouseout="this.style.background='#3b82f6'"><i class="fas fa-edit"></i> CỘNG / TRỪ</button>
+                <div class="admin-user-stats">
+                    <div><span>Tổng tài khoản</span><strong>${totalUsers}</strong></div>
+                    <div><span>Đang hoạt động</span><strong>${activeUsers}</strong></div>
+                    <div><span>Đã khóa</span><strong>${bannedUsers}</strong></div>
+                </div>
+                <div class="admin-user-list" id="admin-user-list">`;
+        if (allUsers.length === 0) html += `<p>Chưa có khách hàng đăng ký.</p>`;
+
+        allUsers.forEach(u => {
+            const displayName = String(u.displayName || 'Chưa đặt tên');
+            const email = String(u.email || 'Chưa có email');
+            const safeName = escapeHTML(displayName);
+            const safeEmail = escapeHTML(email);
+            const safeUid = escapeHTML(String(u.uid || ''));
+            const searchText = escapeHTML(`${displayName} ${email}`.toLowerCase());
+            const balance = Number(u.userBalance) || 0;
+            const orderCount = Array.isArray(u.purchaseHistory) ? u.purchaseHistory.length : 0;
+            const isBanned = u.isBanned === true;
+            const canChangeStatus = displayName.toLowerCase() !== 'admin' && (!currentUser || u.uid !== currentUser.uid);
+            const statusClass = isBanned ? 'is-banned' : 'is-active';
+            const statusLabel = isBanned ? 'ĐÃ KHÓA' : 'ĐANG HOẠT ĐỘNG';
+            const banBtnHtml = canChangeStatus
+                ? `<button onclick="toggleBanUser('${safeUid}')" class="admin-user-action ${isBanned ? 'unban' : 'ban'}"><i class="fas ${isBanned ? 'fa-unlock' : 'fa-ban'}"></i> ${isBanned ? 'MỞ KHÓA' : 'KHÓA TK'}</button>`
+                : '';
+
+            html += `
+            <article class="admin-user-card ${statusClass}" data-search="${searchText}" data-account-status="${isBanned ? 'banned' : 'active'}">
+                <div class="admin-user-identity">
+                    <div class="admin-user-avatar">${escapeHTML(displayName.charAt(0).toUpperCase())}</div>
+                    <div class="admin-user-details">
+                        <div class="admin-user-name">@${safeName} <span class="admin-user-status ${statusClass}">${statusLabel}</span></div>
+                        <div class="admin-user-email"><i class="fas fa-envelope"></i> ${safeEmail}</div>
+                        <div class="admin-user-orders"><i class="fas fa-shopping-bag"></i> Đã đặt: ${orderCount} đơn</div>
+                    </div>
+                </div>
+                <div class="admin-user-account">
+                    <div class="admin-user-balance-label">Số dư khả dụng</div>
+                    <div class="admin-user-balance">${balance.toLocaleString()}đ</div>
+                    <div class="admin-user-actions">
+                        <button onclick="adminAdjustBalance('${safeUid}')" class="admin-user-action balance"><i class="fas fa-edit"></i> CỘNG / TRỪ</button>
                         ${banBtnHtml}
                     </div>
                 </div>
-            </div>`;
+            </article>`;
         });
-        html += `</div>`;
+        html += `
+                </div>
+                <p id="admin-users-empty" class="admin-users-empty" style="display: none;">Không tìm thấy tài khoản phù hợp.</p>
+            </section>`;
     }
     // Tab 4: HƯỚNG DẪN QUẢN LÝ SẢN PHẨM
     else if (tab === 'products') {
@@ -1033,8 +1066,14 @@ function adminReplyReview(productId, reviewIndex) {
     }
 }
 
-async function adminAdjustBalance(userUid, username) {
+async function adminAdjustBalance(userUid) {
     if (!isAdmin) return;
+    const user = allUsers.find(account => account.uid === userUid);
+    if (!user) {
+        showToast("❌ Không tìm thấy tài khoản khách hàng!", "error");
+        return;
+    }
+    const username = user.displayName || user.email || 'khách hàng';
     const amountStr = prompt(`Nhập số tiền muốn CỘNG/TRỪ cho @${username}\n(VD: 50000 để cộng, -50000 để trừ):`, "0");
     if (amountStr === null || amountStr.trim() === '') return;
     
@@ -1072,7 +1111,7 @@ async function adminAdjustBalance(userUid, username) {
             updateAuthUI();
         }
 
-        showToast(`✅ Đã ${amount > 0 ? 'CỘNG' : 'TRỪ'} ${Math.abs(amount).toLocaleString()}đ cho tài khoản @${username}!`);
+        showToast(`✅ Đã ${amount > 0 ? 'CỘNG' : 'TRỪ'} ${Math.abs(amount).toLocaleString()}đ cho tài khoản @${escapeHTML(username)}!`);
         await loadAdminData(); // Reload admin data to get the latest user info
         showAdminPanel('users');
 
@@ -1082,8 +1121,15 @@ async function adminAdjustBalance(userUid, username) {
     }
 }
 
-async function toggleBanUser(userUid, username) {
-    if (!isAdmin || !userUid || username === 'admin') return;
+async function toggleBanUser(userUid) {
+    if (!isAdmin || !userUid) return;
+    const user = allUsers.find(account => account.uid === userUid);
+    if (!user) {
+        showToast("❌ Không tìm thấy tài khoản khách hàng!", "error");
+        return;
+    }
+    const username = user.displayName || user.email || 'khách hàng';
+    if (username.toLowerCase() === 'admin' || (currentUser && userUid === currentUser.uid)) return;
 
     const userRef = db.collection('users').doc(userUid);
     try {
@@ -1096,7 +1142,7 @@ async function toggleBanUser(userUid, username) {
 
         if (confirm(`⚠️ Bạn có chắc chắn muốn ${actionName} tài khoản @${username} không?`)) {
             await userRef.update({ isBanned: !isCurrentlyBanned });
-            showToast(`✅ Đã ${actionName} tài khoản @${username} thành công!`, isCurrentlyBanned ? 'success' : 'info');
+            showToast(`✅ Đã ${actionName} tài khoản @${escapeHTML(username)} thành công!`, isCurrentlyBanned ? 'success' : 'info');
             await loadAdminData(); // Reload admin data
             showAdminPanel('users');
         }
@@ -1310,10 +1356,24 @@ function filterAdminOrders() {
 }
 
 function filterAdminUsers() {
-    const term = document.getElementById("search-users").value.toLowerCase();
+    const searchInput = document.getElementById("search-users");
+    const statusFilter = document.getElementById("user-status-filter");
+    if (!searchInput || !statusFilter) return;
+
+    const term = searchInput.value.trim().toLowerCase();
+    const selectedStatus = statusFilter.value;
+    let visibleCount = 0;
+
     document.querySelectorAll(".admin-user-card").forEach(card => {
-        card.style.display = card.innerText.toLowerCase().includes(term) ? "flex" : "none";
+        const matchesSearch = (card.dataset.search || '').includes(term);
+        const matchesStatus = selectedStatus === 'all' || card.dataset.accountStatus === selectedStatus;
+        const isVisible = matchesSearch && matchesStatus;
+        card.style.display = isVisible ? "flex" : "none";
+        if (isVisible) visibleCount++;
     });
+
+    const emptyState = document.getElementById("admin-users-empty");
+    if (emptyState) emptyState.style.display = visibleCount === 0 ? "block" : "none";
 }
 
 // --- 5. VÍ TIỀN ---
