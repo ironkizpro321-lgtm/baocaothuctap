@@ -1222,8 +1222,6 @@ function filterAdminUsers() {
 }
 
 // --- 5. VÍ TIỀN ---
-function depositMoney(amount) { userBalance += amount; balanceHistory.unshift({ date: new Date().toLocaleString('vi-VN'), type: 'Nạp tiền', amount: amount, description: 'Nạp qua hệ thống QR' }); saveData(); updateAuthUI(); showToast(`✅ NẠP THÀNH CÔNG ${amount.toLocaleString()}đ!`); }
-
 function showBalanceHistory() {
     if (!isLoggedIn) { showToast("⚠️ VUI LÒNG ĐĂNG NHẬP!", "error"); return; }
     const content = document.getElementById('detail-content');
@@ -1236,7 +1234,31 @@ function showBalanceHistory() {
 
 function openDepositModal() {
     const content = document.getElementById('detail-content');
-    content.innerHTML = `<div style="text-align:center; padding: 30px;"><i class="fas fa-university" style="font-size: 50px; color: #3b82f6; margin-bottom: 15px;"></i><h2 style="color: #1e293b;">NẠP TIỀN VÀO TÀI KHOẢN</h2><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 25px 0;"><button class="btn-auth" onclick="depositMoney(500000); showBalanceHistory()">500.000đ</button><button class="btn-auth" onclick="depositMoney(1000000); showBalanceHistory()">1.000.000đ</button><button class="btn-auth" onclick="depositMoney(5000000); showBalanceHistory()">5.000.000đ</button><button class="btn-auth" onclick="depositMoney(10000000); showBalanceHistory()">10.000.000đ</button></div><p style="font-size: 12px; color: #ef4444;">* Trải nghiệm giả lập không mất tiền thật.</p></div>`;
+    content.innerHTML = `
+        <div class="wallet-deposit-panel">
+            <div class="wallet-deposit-heading">
+                <i class="fas fa-wallet"></i>
+                <h2>NẠP TIỀN VÀO VÍ</h2>
+                <p>Quét một trong các mã QR bên dưới để chuyển khoản.</p>
+            </div>
+            <div class="wallet-payment-grid">
+                <section class="wallet-payment-option">
+                    <h3><i class="fas fa-university"></i> Chuyển khoản ngân hàng</h3>
+                    <a href="images/QRThanhtoan.jpg" target="_blank" rel="noopener noreferrer" aria-label="Mở mã QR ngân hàng kích thước đầy đủ">
+                        <img src="images/QRThanhtoan.jpg" alt="Mã QR chuyển khoản ngân hàng VietQR">
+                    </a>
+                    <p>Người nhận: <strong>Nguyễn Bá Duy</strong><br>Số tài khoản: <strong>0387248526</strong></p>
+                </section>
+                <section class="wallet-payment-option">
+                    <h3><i class="fas fa-mobile-alt"></i> MoMo</h3>
+                    <a href="images/MoMo.jpg" target="_blank" rel="noopener noreferrer" aria-label="Mở mã QR MoMo kích thước đầy đủ">
+                        <img src="images/MoMo.jpg" alt="Mã QR thanh toán MoMo">
+                    </a>
+                    <p>Quét mã QR bằng ứng dụng MoMo để chuyển tiền.</p>
+                </section>
+            </div>
+            <p class="wallet-payment-notice"><strong>Lưu ý:</strong> Số dư ví không tự tăng sau khi quét mã. Admin sẽ cộng tiền sau khi xác nhận giao dịch.</p>
+        </div>`;
 }
 
 // --- 6. GIỎ HÀNG ---
