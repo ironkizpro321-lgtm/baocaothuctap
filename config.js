@@ -109,26 +109,28 @@ async function saveData() { // Chuyển thành hàm async
 async function loadAdminData() {
     if (!isAdmin) return;
 
+    allOrders = [];
     try {
-        // Tải tất cả đơn hàng, sắp xếp theo ngày mới nhất
         const ordersSnapshot = await db.collection('orders').orderBy('timestamp', 'desc').get();
-        allOrders = [];
         ordersSnapshot.forEach(doc => {
             allOrders.push({ id: doc.id, ...doc.data() });
         });
         console.log(`[Admin] Tải ${allOrders.length} đơn hàng thành công.`);
+    } catch (error) {
+        console.error("[Admin] Lỗi khi tải đơn hàng:", error);
+        showToast("❌ Không thể tải danh sách đơn hàng.", "error");
+    }
 
-        // Tải tất cả người dùng
+    allUsers = [];
+    try {
         const usersSnapshot = await db.collection('users').get();
-        allUsers = [];
         usersSnapshot.forEach(doc => {
             allUsers.push({ uid: doc.id, ...doc.data() });
         });
         console.log(`[Admin] Tải ${allUsers.length} người dùng thành công.`);
-
     } catch (error) {
-        console.error("[Admin] Lỗi khi tải dữ liệu admin:", error);
-        showToast("❌ Không thể tải dữ liệu cho Admin!", "error");
+        console.error("[Admin] Lỗi khi tải khách hàng:", error);
+        showToast("❌ Không thể tải danh sách khách hàng. Kiểm tra Firestore Rules.", "error");
     }
 }
 
@@ -151,12 +153,27 @@ async function loadData() { // Chuyển thành hàm async
                 purchaseHistory = data.purchaseHistory || [];
                 // Load và chuyển đổi giỏ hàng của user từ Firestore, đảm bảo cart không bao giờ là null/undefined
                 cart = data.cart ? convertCartToQuantified(data.cart) : [];
+
+                const email = currentUser.email || data.email || '';
+                const displayName = currentUser.displayName || data.displayName || (email ? email.split('@')[0] : '');
+                const profileUpdates = {};
+                if (email && data.email !== email) profileUpdates.email = email;
+                if (displayName && data.displayName !== displayName) profileUpdates.displayName = displayName;
+                if (Object.keys(profileUpdates).length > 0) {
+                    try {
+                        await userDocRef.set(profileUpdates, { merge: true });
+                    } catch (error) {
+                        console.error("Không thể đồng bộ tên/email tài khoản lên Firestore:", error);
+                        showToast("Không thể đồng bộ tên/email lên Firestore. Kiểm tra Firestore Rules.", "error");
+                    }
+                }
             } else {
                 // Nếu user đã đăng nhập nhưng chưa có document trong Firestore (VD: đăng ký bị lỗi, hoặc user cũ)
                 // --> Tự động tạo một document mới cho họ để đồng bộ.
                 console.warn(`User document for ${currentUser.uid} not found. Creating a new one.`);
                 const newUserData = {
-                    email: currentUser.email, displayName: currentUser.displayName,
+                    email: currentUser.email || '',
+                    displayName: currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : ''),
                     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                     userBalance: 0, balanceHistory: [], purchaseHistory: [], cart: []
                 };

@@ -337,6 +337,7 @@ async function saveAccountSettings(event) {
     }
 
     let passwordUpdated = false;
+    let authProfileUpdated = false;
     let profileDocumentUpdated = false;
     try {
         if (wantsPasswordChange) {
@@ -347,10 +348,14 @@ async function saveAccountSettings(event) {
         }
 
         if (wantsNameChange) {
-            await db.collection('users').doc(currentUser.uid).set({ displayName: newDisplayName }, { merge: true });
-            profileDocumentUpdated = true;
             await currentUser.updateProfile({ displayName: newDisplayName });
             currentUser = firebase.auth().currentUser;
+            authProfileUpdated = true;
+            await db.collection('users').doc(currentUser.uid).set({
+                email: currentUser.email || '',
+                displayName: newDisplayName
+            }, { merge: true });
+            profileDocumentUpdated = true;
         }
 
         updateAuthUI();
@@ -360,13 +365,12 @@ async function saveAccountSettings(event) {
     } catch (error) {
         console.error("Lỗi khi cập nhật tài khoản:", error);
 
-        if (profileDocumentUpdated && passwordUpdated) {
+        if (authProfileUpdated && !profileDocumentUpdated) {
             updateAuthUI();
-            showToast("Đã đổi mật khẩu và lưu tên vào Firestore, nhưng chưa cập nhật tên tài khoản. Hãy thử lưu lại tên.", "error");
-        } else if (profileDocumentUpdated) {
-            showToast("Đã lưu tên vào Firestore, nhưng chưa cập nhật tên tài khoản. Hãy thử lưu lại tên.", "error");
+            showToast("Tên đã đổi trong tài khoản, nhưng chưa lưu được hồ sơ lên Firestore. Kiểm tra Firestore Rules.", "error");
         } else if (passwordUpdated) {
-            showToast("Đã đổi mật khẩu, nhưng cập nhật tên hiển thị không thành công.", "error");
+            updateAuthUI();
+            showToast("Mật khẩu đã đổi, nhưng phần thông tin tài khoản còn lại chưa cập nhật.", "error");
         } else if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
             showToast("Mật khẩu hiện tại không chính xác.", "error");
         } else if (error.code === 'auth/requires-recent-login') {
@@ -395,20 +399,28 @@ async function handleRegister(e) {
         
         await user.updateProfile({ displayName: name }); // Cập nhật tên
         
+        let profileSaved = true;
         try {
             // Khởi tạo các cấu trúc dữ liệu trống ngay khi vừa đăng ký
             await db.collection('users').doc(user.uid).set({
                 email: email,
-                displayName: name,
+                displayName: name || email.split('@')[0],
                 createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                 userBalance: 0,
                 balanceHistory: [],
                 purchaseHistory: [],
                 cart: []
             });
-        } catch(e) { console.warn("Không thể tạo Data Firestore (Có thể do Rule):", e); }
+        } catch (error) {
+            profileSaved = false;
+            console.error("Không thể tạo hồ sơ người dùng trong Firestore:", error);
+        }
 
-        showToast("✅ Đăng ký thành công! Đang đăng nhập...", "success");
+        if (profileSaved) {
+            showToast("✅ Đăng ký thành công! Đang đăng nhập...", "success");
+        } else {
+            showToast("Tài khoản đã tạo nhưng hồ sơ chưa lưu được vào Firestore. Kiểm tra Firestore Rules.", "error");
+        }
         document.getElementById('register-form').reset();
         toggleModal('auth-modal'); // Tự đóng Modal (vì firebase sẽ auto login sau khi đăng ký)
     } catch (error) {
@@ -649,6 +661,8 @@ async function showAdminPanel(tab = 'dashboard') {
 
     const revenueByDate = {};
     last7Days.forEach(date => revenueByDate[date] = 0); // Đặt mặc định 0đ cho 7 ngày qua
+    const demoDepositsByDate = {};
+    last7Days.forEach(date => demoDepositsByDate[date] = 0);
 
     // FIX: Thêm các kiểm tra an toàn để tránh lỗi khi dữ liệu đơn hàng hoặc người dùng bị lỗi/thiếu.
     // Lỗi này có thể khiến toàn bộ Admin Panel không thể hiển thị.
@@ -672,8 +686,26 @@ async function showAdminPanel(tab = 'dashboard') {
         });
     }
 
+    let totalDemoDeposits = 0;
+    if (Array.isArray(allUsers)) {
+        allUsers.forEach(user => {
+            if (!user || !Array.isArray(user.balanceHistory)) return;
+            user.balanceHistory.forEach(history => {
+                if (!history || history.type !== 'Nạp demo' || typeof history.amount !== 'number' || history.amount <= 0) return;
+
+                const dateMatch = String(history.date || '').match(/\d{1,2}\/\d{1,2}\/\d{4}/);
+                const dateString = dateMatch ? dateMatch[0] : '';
+                if (Object.prototype.hasOwnProperty.call(demoDepositsByDate, dateString)) {
+                    demoDepositsByDate[dateString] += history.amount;
+                }
+                totalDemoDeposits += history.amount;
+            });
+        });
+    }
+
     const chartLabels = last7Days;
     const chartData = last7Days.map(date => revenueByDate[date]);
+    const demoDepositChartData = last7Days.map(date => demoDepositsByDate[date]);
 
     // Lấy danh sách Top Khách hàng nạp tiền nhiều nhất
     let topDepositors = [];
@@ -682,12 +714,13 @@ async function showAdminPanel(tab = 'dashboard') {
             let totalDeposit = 0;
             if (u && Array.isArray(u.balanceHistory)) {
                 u.balanceHistory.forEach(history => {
-                    if (history && (history.type === 'Nạp tiền' || history.type === 'Được Admin cấp') && typeof history.amount === 'number') {
+                    if (history && (history.type === 'Nạp tiền' || history.type === 'Được Admin cấp' || history.type === 'Nạp demo') && typeof history.amount === 'number' && history.amount > 0) {
                         totalDeposit += history.amount;
                     }
                 });
             }
-            return { username: u.displayName || 'N/A', total: totalDeposit };
+            const username = u.displayName || (u.email ? u.email.split('@')[0] : 'N/A');
+            return { username, total: totalDeposit };
         }).filter(u => u.total > 0)
         .sort((a, b) => b.total - a.total)
         .slice(0, 5); // FIX: Gán lại giá trị sau khi cắt mảng
@@ -733,7 +766,7 @@ async function showAdminPanel(tab = 'dashboard') {
     if (tab === 'dashboard') {
         html += `
             <h2 style="margin-bottom: 20px; color: #1e293b;">BÁO CÁO THỐNG KÊ</h2>
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px;">
+            <div class="admin-dashboard-stats">
                 <div style="background: #eff6ff; padding: 15px; border-radius: 12px; border: 1px solid #bfdbfe; text-align: center;">
                     <p style="margin:0; font-size: 12px; color: #1d4ed8; font-weight: bold;">DOANH THU</p>
                     <h3 style="margin: 5px 0 0 0; color: #1e40af; font-size: 18px;">${totalRevenue.toLocaleString()}đ</h3>
@@ -750,11 +783,15 @@ async function showAdminPanel(tab = 'dashboard') {
                     <p style="margin:0; font-size: 12px; color: #b91c1c; font-weight: bold;">ĐÃ HỦY</p>
                     <h3 style="margin: 5px 0 0 0; color: #991b1b; font-size: 22px;">${canceledOrders}</h3>
                 </div>
+                <div style="background: #f5f3ff; padding: 15px; border-radius: 12px; border: 1px solid #c4b5fd; text-align: center;">
+                    <p style="margin:0; font-size: 12px; color: #6d28d9; font-weight: bold;">NẠP DEMO</p>
+                    <h3 style="margin: 5px 0 0 0; color: #5b21b6; font-size: 18px;">${totalDemoDeposits.toLocaleString()}đ</h3>
+                </div>
             </div>
 
             <div style="background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); margin-bottom: 25px;">
                 <h4 style="margin-bottom: 15px; color: #475569;"><i class="fas fa-bullhorn" style="color: #ea580c;"></i> PHÁT THÔNG BÁO TOÀN HỆ THỐNG</h4>
-                <div style="display: flex; gap: 10px;">
+                <div class="admin-notice-controls" style="display: flex; gap: 10px;">
                     <input type="text" id="admin-sys-notice" placeholder="Nhập nội dung thông báo chạy ngang trên đỉnh trang web (VD: Sale khủng 50%)..." value="${systemNotice}" style="flex: 1; padding: 10px 15px; border: 1px solid #fde68a; border-radius: 6px; outline: none; font-weight: bold; color: #d97706; background: #fffbeb;">
                     <button onclick="setSystemNotice()" style="background: #ea580c; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#c2410c'" onmouseout="this.style.background='#ea580c'"><i class="fas fa-broadcast-tower"></i> PHÁT SÓNG</button>
                     <button onclick="clearSystemNotice()" style="background: #94a3b8; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#64748b'" onmouseout="this.style.background='#94a3b8'"><i class="fas fa-eye-slash"></i> TẮT</button>
@@ -763,11 +800,11 @@ async function showAdminPanel(tab = 'dashboard') {
 
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
                 <div style="background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
-                    <h4 style="margin-bottom: 15px; color: #475569;">Biểu đồ doanh thu theo ngày</h4>
+                    <h4 style="margin-bottom: 15px; color: #475569;">Doanh thu đơn hàng &amp; nạp demo (7 ngày)</h4>
                     <div style="height: 250px; width: 100%;"><canvas id="adminRevenueChart"></canvas></div>
                 </div>
                 <div style="background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
-                    <h4 style="margin-bottom: 15px; color: #475569;"><i class="fas fa-crown" style="color: #fbbf24;"></i> TOP NẠP TIỀN</h4>
+                    <h4 style="margin-bottom: 15px; color: #475569;"><i class="fas fa-crown" style="color: #fbbf24;"></i> TOP NẠP TIỀN (KỂ CẢ DEMO)</h4>
                     <div style="display: flex; flex-direction: column; gap: 10px; max-height: 250px; overflow-y: auto; padding-right: 5px;">
                         ${topDepositors.length > 0 ? topDepositors.map((u, i) => `
                             <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8fafc; border-radius: 8px; border: 1px solid #f1f5f9;">
@@ -847,7 +884,8 @@ async function showAdminPanel(tab = 'dashboard') {
         if (allUsers.length === 0) html += `<p>Chưa có khách hàng đăng ký.</p>`;
 
         allUsers.forEach(u => {
-            const displayName = String(u.displayName || 'Chưa đặt tên');
+            const emailName = u.email ? u.email.split('@')[0] : '';
+            const displayName = String(u.displayName || emailName || `Khách hàng ${String(u.uid || '').slice(0, 6)}`);
             const email = String(u.email || 'Chưa có email');
             const safeName = escapeHTML(displayName);
             const safeEmail = escapeHTML(email);
@@ -1006,31 +1044,50 @@ async function showAdminPanel(tab = 'dashboard') {
                 const gradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 300);
                 gradient.addColorStop(0, 'rgba(237, 28, 36, 0.5)'); // Đỏ nhạt
                 gradient.addColorStop(1, 'rgba(237, 28, 36, 0.0)'); // Trong suốt
+                const demoGradient = ctx.getContext('2d').createLinearGradient(0, 0, 0, 300);
+                demoGradient.addColorStop(0, 'rgba(124, 58, 237, 0.35)');
+                demoGradient.addColorStop(1, 'rgba(124, 58, 237, 0.0)');
 
                 new Chart(ctx, {
                     type: 'line', // Đổi thành biểu đồ đường (Line chart)
                     data: {
                         labels: chartLabels,
-                        datasets: [{ 
-                            label: 'Doanh thu', 
-                            data: chartData, 
-                            borderColor: '#ed1c24', 
-                            backgroundColor: gradient, 
-                            borderWidth: 3,
-                            pointBackgroundColor: '#ffffff',
-                            pointBorderColor: '#ed1c24',
-                            pointBorderWidth: 2,
-                            pointRadius: 4,
-                            pointHoverRadius: 6,
-                            fill: true,
-                            tension: 0.4 // Làm đường biểu đồ uốn lượn mềm mại
-                        }]
+                        datasets: [
+                            {
+                                label: 'Doanh thu đơn hàng',
+                                data: chartData,
+                                borderColor: '#ed1c24',
+                                backgroundColor: gradient,
+                                borderWidth: 3,
+                                pointBackgroundColor: '#ffffff',
+                                pointBorderColor: '#ed1c24',
+                                pointBorderWidth: 2,
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                fill: true,
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Nạp demo',
+                                data: demoDepositChartData,
+                                borderColor: '#7c3aed',
+                                backgroundColor: demoGradient,
+                                borderWidth: 2,
+                                pointBackgroundColor: '#ffffff',
+                                pointBorderColor: '#7c3aed',
+                                pointBorderWidth: 2,
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                fill: true,
+                                tension: 0.4
+                            }
+                        ]
                     },
                     options: {
                         responsive: true, maintainAspectRatio: false,
                         interaction: { mode: 'index', intersect: false }, // Hiển thị tooltip khi trỏ chuột dọc theo trục
                         plugins: { 
-                            legend: { display: false },
+                            legend: { display: true, position: 'top' },
                             tooltip: {
                                 callbacks: {
                                     label: function(context) { return ' ' + context.parsed.y.toLocaleString() + 'đ'; }
@@ -1523,10 +1580,16 @@ async function demoTopUpWallet() {
             };
             const newHistory = [entry, ...(Array.isArray(userData.balanceHistory) ? userData.balanceHistory : [])];
 
-            transaction.update(userRef, {
+            const userUpdates = {
                 userBalance: newBalance,
                 balanceHistory: newHistory
-            });
+            };
+            const email = currentUser.email || userData.email;
+            const displayName = currentUser.displayName || userData.displayName || (email ? email.split('@')[0] : '');
+            if (email && userData.email !== email) userUpdates.email = email;
+            if (displayName && userData.displayName !== displayName) userUpdates.displayName = displayName;
+
+            transaction.update(userRef, userUpdates);
 
             return { userBalance: newBalance, balanceHistory: newHistory };
         });

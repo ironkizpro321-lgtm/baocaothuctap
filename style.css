@@ -1729,6 +1729,13 @@ body.admin-mode #admin-view {
     min-height: 100vh;
 }
 
+.admin-dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
 .admin-panel-layout {
     display: grid;
     grid-template-columns: 260px minmax(0, 1fr);
@@ -1983,6 +1990,10 @@ body.admin-mode #admin-view {
 }
 
 @media (max-width: 900px) {
+    .admin-dashboard-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .admin-panel-layout {
         grid-template-columns: 220px minmax(0, 1fr);
     }
@@ -2075,6 +2086,27 @@ body.admin-mode #admin-view {
         height: auto;
         overflow: visible;
         padding: 18px 14px;
+    }
+
+    .admin-notice-controls {
+        flex-wrap: wrap;
+    }
+
+    .admin-notice-controls input {
+        flex: 1 1 100% !important;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .admin-notice-controls button {
+        flex: 1 1 120px;
+        padding-right: 10px !important;
+        padding-left: 10px !important;
+    }
+
+    .admin-dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
     }
 
     body.admin-mode .admin-panel-content div[style*="grid-template-columns: repeat(4, 1fr)"] {
