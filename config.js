@@ -58,6 +58,7 @@ let purchaseHistory = [];
 let discountAmount = 0;
 let activeCouponCode = '';
 let currentCategory = 'all';
+let categoryPageActive = false;
 let currentPage = 1;
 const itemsPerPage = 8; // Số lượng sản phẩm trên 1 trang (có thể thay đổi)
 let currentFilteredProducts = []; // Lưu danh sách sản phẩm đang được thao tác (lọc/tìm kiếm)

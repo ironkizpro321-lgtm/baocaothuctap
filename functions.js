@@ -185,7 +185,7 @@ function getProductPriceHTML(product) {
 
 // --- 2. HÀM HIỂN THỊ SẢN PHẨM CHÍNH (ĐÃ TỐI ƯU & GIA CỐ) ---
 function renderProducts(data) {
-    const list = document.getElementById('product-list');
+    const list = document.getElementById(categoryPageActive ? 'category-product-list' : 'product-list');
     if (!list) return;
 
     // Đảm bảo data là một mảng và lọc các item lỗi
@@ -228,6 +228,10 @@ function renderProducts(data) {
 function updateProductDisplay(data) {
     currentFilteredProducts = data; // Gắn dữ liệu cần phân trang vào biến tạm
     currentPage = 1; // Khôi phục lại trang 1
+    const resultsCount = document.getElementById('category-results-count');
+    if (categoryPageActive && resultsCount) {
+        resultsCount.textContent = `${data.length} sản phẩm`;
+    }
     renderPaginatedProducts();
 }
 
@@ -245,7 +249,7 @@ function renderPaginatedProducts() {
 }
 
 function renderPaginationControls(totalPages) {
-    const controls = document.getElementById('pagination-controls');
+    const controls = document.getElementById(categoryPageActive ? 'category-pagination-controls' : 'pagination-controls');
     if (!controls) return;
     if (totalPages <= 1) { controls.innerHTML = ''; return; } // Nếu chỉ có 1 trang thì ẩn luôn thanh chuyển trang
     let html = '';
@@ -258,7 +262,8 @@ function renderPaginationControls(totalPages) {
 function changePage(page) {
     currentPage = page;
     renderPaginatedProducts();
-    document.getElementById('product-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const list = document.getElementById(categoryPageActive ? 'category-product-list' : 'product-list');
+    if (list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function updateAuthUI() {
@@ -1265,9 +1270,49 @@ async function toggleBanUser(userUid) {
 }
 
 function filterProduct(type) {
-    if (typeof goBackHome === 'function') goBackHome();
+    if (type === 'all') {
+        goBackHome();
+        return;
+    }
+
+    showCategoryPage(type);
+}
+
+function showCategoryPage(type) {
+    const categoryInfo = {
+        pc: { title: 'PC Gaming', description: 'Máy tính và linh kiện phù hợp cho chơi game, stream và giải trí.', icon: 'fa-desktop' },
+        it: { title: 'CNTT', description: 'Thiết bị dành cho lập trình, học tập và phát triển phần mềm.', icon: 'fa-code' },
+        network: { title: 'Mạng máy tính', description: 'Thiết bị và sản phẩm phục vụ học tập, thực hành hệ thống mạng.', icon: 'fa-network-wired' },
+        electrical: { title: 'Kỹ thuật điện', description: 'Sản phẩm hỗ trợ học tập và thực hành kỹ thuật điện.', icon: 'fa-bolt' },
+        ai: { title: 'AI & Data', description: 'Cấu hình và thiết bị phù hợp cho học AI, dữ liệu và tính toán.', icon: 'fa-brain' },
+        design: { title: 'Thiết kế', description: 'Thiết bị phục vụ thiết kế đồ họa, sáng tạo nội dung và dựng hình.', icon: 'fa-palette' }
+    };
+    const info = categoryInfo[type];
+    if (!info) {
+        showToast("Không tìm thấy danh mục sản phẩm.", "error");
+        return;
+    }
+
+    const categoryView = document.getElementById('category-view');
+    const title = document.getElementById('category-page-title');
+    const description = document.getElementById('category-page-description');
+    const icon = document.getElementById('category-page-icon');
+    if (!categoryView || !title || !description || !icon) {
+        console.error("Không tìm thấy vùng hiển thị danh mục sản phẩm.");
+        showToast("Không thể mở trang danh mục.", "error");
+        return;
+    }
+
     currentCategory = type;
+    categoryPageActive = true;
+    document.getElementById('home-view').style.display = 'none';
+    document.getElementById('product-detail-view').style.display = 'none';
+    categoryView.style.display = 'block';
+    title.textContent = info.title;
+    description.textContent = info.description;
+    icon.innerHTML = `<i class="fas ${info.icon}"></i>`;
     handleFilterAndSort();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function searchProducts() {
@@ -2056,7 +2101,7 @@ function showProductDetail(id) {
     // 4. Lắp ráp và hiển thị nội dung vào "Trang riêng"
     const detailView = document.getElementById('product-detail-view');
     detailView.innerHTML = `
-        <button onclick="goBackHome()" style="background: transparent; border: none; font-size: 16px; font-weight: bold; cursor: pointer; color: var(--primary); margin-bottom: 20px; display: flex; align-items: center; gap: 8px;"><i class="fas fa-arrow-left"></i> Quay lại trang chủ</button>
+        <button onclick="goBackToCatalog()" style="background: transparent; border: none; font-size: 16px; font-weight: bold; cursor: pointer; color: var(--primary); margin-bottom: 20px; display: flex; align-items: center; gap: 8px;"><i class="fas fa-arrow-left"></i> Quay lại danh sách</button>
         <div style="display: flex; gap: 40px; background: white; padding: 30px; border-radius: 16px; box-shadow: var(--shadow); align-items: flex-start;">
             <div style="flex: 1; text-align: center; position: sticky; top: 100px;">
                 <img src="${product.img ? product.img.trim() : ''}" style="width: 100%; max-height: 500px; object-fit: contain; border-radius: 15px;" onerror="this.src='https://placehold.co/400x400?text=Sản+Phẩm'">
@@ -2095,6 +2140,7 @@ function showProductDetail(id) {
     
     // Chuyển đổi giao diện ẩn trang chủ và mở trang chi tiết
     document.getElementById('home-view').style.display = 'none';
+    document.getElementById('category-view').style.display = 'none';
     detailView.style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -2166,12 +2212,31 @@ function renderProductReviews(productId, page) {
 }
 
 function goBackHome() {
+    categoryPageActive = false;
+    currentCategory = 'all';
+    const categoryView = document.getElementById('category-view');
+    if (categoryView) categoryView.style.display = 'none';
     const detailView = document.getElementById('product-detail-view');
     if (detailView) detailView.style.display = 'none';
     document.getElementById('home-view').style.display = 'block';
     handleFilterAndSort(); // Làm mới danh sách để cập nhật số sao
     renderPromotions();    // Làm mới cả phần Flash Sale và Bán chạy
     window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBackToCatalog() {
+    const detailView = document.getElementById('product-detail-view');
+    if (detailView) detailView.style.display = 'none';
+
+    if (categoryPageActive) {
+        document.getElementById('home-view').style.display = 'none';
+        document.getElementById('category-view').style.display = 'block';
+        handleFilterAndSort();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+    }
+
+    goBackHome();
 }
 
 function applyStudentCoupon(productId) {

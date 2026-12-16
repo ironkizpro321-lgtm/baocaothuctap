@@ -185,6 +185,7 @@
 
         /* --- TỐI ƯU HÓA HIỂN THỊ TRÊN ĐIỆN THOẠI --- */
         @media (max-width: 992px) {
+            .sub-nav { z-index: 1500; }
             .main-container { display: flex !important; flex-direction: column; padding: 0 15px; margin-top: 10px; }
             .sidebar { position: static; display: flex; flex-wrap: wrap; padding: 15px; gap: 10px; }
             .sidebar p { width: 100%; text-align: center; }
@@ -417,6 +418,24 @@
         </div>
     </div>
     </div>
+
+    <section id="category-view" class="category-page" style="display: none;">
+        <button type="button" class="category-back-button" onclick="goBackHome()"><i class="fas fa-arrow-left"></i> Về trang chủ</button>
+        <div class="category-page-heading">
+            <span id="category-page-icon" class="category-page-icon"></span>
+            <div>
+                <p>KHÁM PHÁ DANH MỤC</p>
+                <h1 id="category-page-title"></h1>
+                <span id="category-page-description"></span>
+            </div>
+        </div>
+        <div class="category-results-heading">
+            <h2>Sản phẩm phù hợp</h2>
+            <span id="category-results-count"></span>
+        </div>
+        <main id="category-product-list" class="product-grid"></main>
+        <div id="category-pagination-controls" class="pagination"></div>
+    </section>
 
     <div id="product-detail-view" style="display: none; max-width: 1400px; margin: 20px auto; padding: 0 5%;"></div>
 

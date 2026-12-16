@@ -91,7 +91,11 @@ function filterAndScroll(category) {
     if (typeof filterProduct === 'function') {
         filterProduct(category);
     }
-    const productList = document.getElementById('product-list');
+    const categoryView = document.getElementById('category-view');
+    const productListId = categoryView && categoryView.style.display === 'block'
+        ? 'category-product-list'
+        : 'product-list';
+    const productList = document.getElementById(productListId);
     if (productList) {
         // Đợi một chút để sản phẩm render ra rồi mới cuộn, tránh cuộn sai vị trí
         setTimeout(() => {
