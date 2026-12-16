@@ -444,6 +444,8 @@ async function handleLogin(e) {
 }
 
 async function logout() {
+    if (document.body.classList.contains('admin-mode')) exitAdminPanel();
+
     // --- LOGIC ĐĂNG XUẤT ADMIN RIÊNG BIỆT ---
     try {
         // Hủy quyền admin ngay khi đăng xuất
@@ -607,13 +609,29 @@ async function adminAddProduct(e) {
 // --- HỆ THỐNG ADMIN PANEL ---
 async function showAdminPanel(tab = 'dashboard') {
     if (!isAdmin) return;
+    const adminView = document.getElementById('admin-view');
+    if (!adminView) {
+        console.error("Không tìm thấy vùng hiển thị Admin Panel.");
+        showToast("❌ Không thể mở trang quản trị.", "error");
+        return;
+    }
 
     // FIX: Tải lại dữ liệu mới nhất từ Firestore mỗi khi mở Admin Panel.
     // Điều này đảm bảo các báo cáo (doanh thu, người dùng mới, đơn hàng mới) luôn được cập nhật.
     showToast("Đang tải dữ liệu Admin mới nhất...", "info");
     await loadAdminData();
 
-    const content = document.getElementById('detail-content');
+    const sectionLabels = {
+        dashboard: 'Tổng quan',
+        orders: 'Đơn hàng',
+        users: 'Khách hàng',
+        products: 'Sản phẩm',
+        reviews: 'Đánh giá'
+    };
+    const adminIdentity = currentUser ? currentUser.displayName || currentUser.email || 'Admin' : 'Admin';
+    const safeAdminIdentity = escapeHTML(adminIdentity);
+    const safeAdminInitial = escapeHTML(adminIdentity.charAt(0).toUpperCase());
+    const sectionLabel = sectionLabels[tab] || 'Quản lý';
      
     let totalRevenue = 0;
     let successOrders = 0, pendingOrders = 0, canceledOrders = 0;
@@ -675,21 +693,40 @@ async function showAdminPanel(tab = 'dashboard') {
         .slice(0, 5); // FIX: Gán lại giá trị sau khi cắt mảng
     }
 
-    // Dựng khung Layout Admin Panel (Sidebar + Content)
+    // Dựng khung Admin Panel độc lập với giao diện cửa hàng.
     let html = `
-        <div class="admin-panel-layout" style="display: flex; gap: 20px; height: 70vh;">
-            <!-- Sidebar -->
-            <div class="admin-panel-sidebar" style="width: 220px; background: #f8fafc; border-right: 1px solid #e2e8f0; padding: 15px; border-radius: 10px 0 0 10px; display: flex; flex-direction: column; gap: 8px;">
-                <h3 style="color: var(--primary); margin-bottom: 20px; font-size: 16px; text-align: center;"><i class="fas fa-shield-alt"></i> ADMIN PANEL</h3>
-                <button onclick="showAdminPanel('dashboard')" style="text-align: left; padding: 12px; border: none; background: ${tab === 'dashboard' ? 'var(--primary)' : 'transparent'}; color: ${tab === 'dashboard' ? 'white' : '#475569'}; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;"><i class="fas fa-chart-pie" style="width: 25px;"></i> Tổng quan</button>
-                <button onclick="showAdminPanel('orders')" style="text-align: left; padding: 12px; border: none; background: ${tab === 'orders' ? 'var(--primary)' : 'transparent'}; color: ${tab === 'orders' ? 'white' : '#475569'}; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;"><i class="fas fa-shopping-bag" style="width: 25px;"></i> Đơn hàng</button>
-                <button onclick="showAdminPanel('users')" style="text-align: left; padding: 12px; border: none; background: ${tab === 'users' ? 'var(--primary)' : 'transparent'}; color: ${tab === 'users' ? 'white' : '#475569'}; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;"><i class="fas fa-users" style="width: 25px;"></i> Khách hàng</button>
-                <button onclick="showAdminPanel('products')" style="text-align: left; padding: 12px; border: none; background: ${tab === 'products' ? 'var(--primary)' : 'transparent'}; color: ${tab === 'products' ? 'white' : '#475569'}; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;"><i class="fas fa-box" style="width: 25px;"></i> Sản phẩm</button>
-                <button onclick="showAdminPanel('reviews')" style="text-align: left; padding: 12px; border: none; background: ${tab === 'reviews' ? 'var(--primary)' : 'transparent'}; color: ${tab === 'reviews' ? 'white' : '#475569'}; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;"><i class="fas fa-star" style="width: 25px;"></i> Đánh giá</button>
-            </div>
-            
-            <!-- Nội dung chính -->
-            <div class="admin-panel-content" style="flex: 1; overflow-y: auto; padding-right: 15px;">
+        <div class="admin-panel-layout">
+            <aside class="admin-panel-sidebar">
+                <div class="admin-panel-brand">
+                    <span class="admin-brand-icon"><i class="fas fa-microchip"></i></span>
+                    <span><strong>PC ADMIN</strong><small>Quản trị cửa hàng</small></span>
+                </div>
+                <div class="admin-panel-nav-label">MENU QUẢN LÝ</div>
+                <nav class="admin-panel-nav">
+                    <button class="admin-nav-item ${tab === 'dashboard' ? 'active' : ''}" onclick="showAdminPanel('dashboard')"><i class="fas fa-chart-pie"></i><span>Tổng quan</span></button>
+                    <button class="admin-nav-item ${tab === 'orders' ? 'active' : ''}" onclick="showAdminPanel('orders')"><i class="fas fa-shopping-bag"></i><span>Đơn hàng</span></button>
+                    <button class="admin-nav-item ${tab === 'users' ? 'active' : ''}" onclick="showAdminPanel('users')"><i class="fas fa-users"></i><span>Khách hàng</span></button>
+                    <button class="admin-nav-item ${tab === 'products' ? 'active' : ''}" onclick="showAdminPanel('products')"><i class="fas fa-box"></i><span>Sản phẩm</span></button>
+                    <button class="admin-nav-item ${tab === 'reviews' ? 'active' : ''}" onclick="showAdminPanel('reviews')"><i class="fas fa-star"></i><span>Đánh giá</span></button>
+                </nav>
+                <div class="admin-panel-sidebar-bottom">
+                    <button class="admin-store-link" onclick="exitAdminPanel()"><i class="fas fa-store"></i><span>Về trang bán hàng</span></button>
+                    <div class="admin-sidebar-user">
+                        <span class="admin-sidebar-avatar">${safeAdminInitial}</span>
+                        <span><strong>${safeAdminIdentity}</strong><small>Quản trị viên</small></span>
+                    </div>
+                    <button class="admin-logout-button" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Đăng xuất</span></button>
+                </div>
+            </aside>
+            <div class="admin-panel-main">
+                <header class="admin-panel-topbar">
+                    <div>
+                        <span class="admin-panel-breadcrumb">TRANG QUẢN TRỊ / ${escapeHTML(sectionLabel.toUpperCase())}</span>
+                        <strong>PC &amp; LINH KIỆN PC</strong>
+                    </div>
+                    <button class="admin-store-link topbar-store-link" onclick="exitAdminPanel()"><i class="fas fa-arrow-left"></i><span>Về cửa hàng</span></button>
+                </header>
+                <main class="admin-panel-content">
     `;
 
     // Tab 1: TỔNG QUAN
@@ -886,12 +923,12 @@ async function showAdminPanel(tab = 'dashboard') {
             <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 25px; border-radius: 12px; color: #92400e; line-height: 1.8;">
                 <h3 style="margin-bottom: 10px; color: #b45309;"><i class="fas fa-lightbulb"></i> Tính năng quản lý trực quan</h3>
                 <p>Website PC & linh kiện PC cho phép Admin thao tác trực tiếp trên giao diện trang chủ để có cái nhìn thực tế nhất về sản phẩm (What you see is what you get).</p>
-                <p style="margin-top: 10px;">Vui lòng đóng bảng Admin này và cuộn ra trang chủ. Dưới mỗi sản phẩm (nếu đang ở quyền Admin) sẽ xuất hiện 2 công cụ:</p>
+                <p style="margin-top: 10px;">Quay lại trang bán hàng để thao tác trực tiếp. Dưới mỗi sản phẩm (nếu đang ở quyền Admin) sẽ xuất hiện 2 công cụ:</p>
                 <ul style="margin-left: 20px; margin-top: 10px;">
                     <li style="margin-bottom: 5px;"><b style="color: #ea580c;">SỬA:</b> Cho phép bạn thay đổi toàn bộ thông tin (Tên, Ảnh, Giá, Mô tả) hoặc thiết lập Flash Sale.</li>
                     <li><b style="color: #ea580c;">XÓA:</b> Gỡ bỏ vĩnh viễn sản phẩm khỏi hệ thống cửa hàng.</li>
                 </ul>
-                <button onclick="toggleModal('detail-modal')" style="margin-top: 20px; padding: 12px 25px; background: #ea580c; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#c2410c'" onmouseout="this.style.background='#ea580c'">ĐÓNG BẢNG ADMIN</button>
+                <button onclick="exitAdminPanel()" style="margin-top: 20px; padding: 12px 25px; background: #ea580c; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#c2410c'" onmouseout="this.style.background='#ea580c'">VỀ TRANG BÁN HÀNG</button>
             </div>`;
     }
     // Tab 5: QUẢN LÝ ĐÁNH GIÁ (DÀNH CHO ADMIN)
@@ -952,9 +989,13 @@ async function showAdminPanel(tab = 'dashboard') {
         }
     }
 
-    html += `</div></div>`; // Đóng flex container
-    content.innerHTML = html;
-    document.getElementById('detail-modal').style.display = 'block';
+    html += `</main></div></div>`;
+    adminView.innerHTML = html;
+    document.body.classList.add('admin-mode');
+    adminView.style.display = 'block';
+    const detailModal = document.getElementById('detail-modal');
+    if (detailModal) detailModal.style.display = 'none';
+    window.scrollTo(0, 0);
 
     // Kích hoạt vẽ biểu đồ cho Tab Dashboard
     if (tab === 'dashboard') {
@@ -1016,6 +1057,20 @@ async function showAdminPanel(tab = 'dashboard') {
             }
         }, 100);
     }
+}
+
+function exitAdminPanel() {
+    document.body.classList.remove('admin-mode');
+
+    const adminView = document.getElementById('admin-view');
+    if (adminView) {
+        adminView.style.display = 'none';
+        adminView.innerHTML = '';
+    }
+
+    const detailModal = document.getElementById('detail-modal');
+    if (detailModal) detailModal.style.display = 'none';
+    goBackHome();
 }
 
 function adminDeleteReview(productId, reviewIndex) {

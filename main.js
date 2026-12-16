@@ -270,8 +270,8 @@ function setupAuthListener() {
 
         } else {
             // --- KHI NGƯỜI DÙNG ĐĂNG XUẤT ---
-            // Chỉ được kích hoạt khi firebase.auth().signOut() được gọi.
-            // Admin đăng xuất sẽ không kích hoạt khối lệnh này.
+            // Khôi phục cửa hàng khi phiên đăng nhập kết thúc, kể cả khi Admin đang mở trang quản trị.
+            if (document.body.classList.contains('admin-mode')) exitAdminPanel();
             isLoggedIn = false; 
             currentUser = null;
             isAdmin = false;
