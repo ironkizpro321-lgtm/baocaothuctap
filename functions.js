@@ -1278,6 +1278,30 @@ function filterProduct(type) {
     showCategoryPage(type);
 }
 
+function browseBudgetRange(range) {
+    const allowedRanges = ['under-10', '10-25', 'above-25'];
+    const priceFilter = document.getElementById('sort-price');
+    if (!allowedRanges.includes(range) || !priceFilter) {
+        console.error("Không thể áp dụng bộ lọc ngân sách.", { range, priceFilterFound: Boolean(priceFilter) });
+        showToast("Không thể lọc sản phẩm theo ngân sách.", "error");
+        return;
+    }
+
+    priceFilter.value = range;
+    const brandFilter = document.getElementById('sort-brand');
+    const orderFilter = document.getElementById('order-price');
+    const searchInput = document.getElementById('search-input');
+    if (brandFilter) brandFilter.value = 'all';
+    if (orderFilter) orderFilter.value = 'none';
+    if (searchInput) searchInput.value = '';
+
+    goBackHome();
+    const productList = document.getElementById('product-list');
+    if (productList) {
+        setTimeout(() => productList.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+}
+
 function showCategoryPage(type) {
     const categoryInfo = {
         pc: { title: 'PC Gaming', description: 'Máy tính và linh kiện phù hợp cho chơi game, stream và giải trí.', icon: 'fa-desktop' },

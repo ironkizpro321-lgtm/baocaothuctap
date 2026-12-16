@@ -2280,23 +2280,9 @@ body.dark-theme .category-page-icon {
     font-size: 14px;
 }
 
-.student-guide-coupon {
-    flex: 0 0 auto;
-    padding: 10px 14px;
-    border: 1px dashed #16a34a;
-    border-radius: 9px;
-    background: #f0fdf4;
-    color: #166534;
-    font-size: 13px;
-}
-
-.student-guide-coupon strong {
-    letter-spacing: 0.04em;
-}
-
 .student-guide-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
 }
 
@@ -2350,30 +2336,6 @@ body.dark-theme .category-page-icon {
     line-height: 1.6;
 }
 
-.student-guide-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 14px;
-    margin: auto 0 14px;
-    padding-top: 2px;
-}
-
-.student-guide-links a {
-    color: #2563eb;
-    font-size: 12px;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-.student-guide-links a:hover {
-    text-decoration: underline;
-}
-
-.student-guide-links i {
-    margin-left: 3px;
-    font-size: 10px;
-}
-
 .student-guide-card > button {
     width: 100%;
     margin-top: auto;
@@ -2391,21 +2353,6 @@ body.dark-theme .category-page-icon {
 
 .student-guide-card > button:hover {
     background: var(--primary);
-    color: white;
-}
-
-.student-budget-card {
-    border-color: #bbf7d0;
-    background: linear-gradient(160deg, #f0fdf4, #fff);
-}
-
-.student-budget-card .student-guide-icon {
-    background: #dcfce7;
-    color: #15803d;
-}
-
-.student-budget-card > button {
-    background: #15803d;
     color: white;
 }
 
@@ -2435,11 +2382,6 @@ body.dark-theme .student-guide-note {
 body.dark-theme .student-guide-card {
     border-color: #475569;
     background: #111827;
-}
-
-body.dark-theme .student-budget-card {
-    border-color: #166534;
-    background: linear-gradient(160deg, #13291c, #111827);
 }
 
 @media (max-width: 1100px) {

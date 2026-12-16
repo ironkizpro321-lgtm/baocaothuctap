@@ -324,67 +324,43 @@
             <div class="cat-icon"><i class="fas fa-palette"></i></div>
             <span>Thiết kế</span>
         </div>
-        <div class="cat-item" onclick="document.getElementById('student-guide').scrollIntoView({ behavior: 'smooth' })">
-            <div class="cat-icon"><i class="fas fa-graduation-cap"></i></div>
-            <span>Cẩm nang SV</span>
-        </div>
     </div>
 
-    <section id="student-guide" class="student-guide" aria-labelledby="student-guide-title">
+    <section id="student-budget" class="student-guide" aria-labelledby="student-budget-title">
         <div class="student-guide-header">
             <div>
-                <span class="student-guide-eyebrow"><i class="fas fa-book-open"></i> GÓC HỌC TẬP</span>
-                <h2 id="student-guide-title">Cẩm nang công nghệ cho sinh viên</h2>
-                <p>Chọn cấu hình theo môn học, tham khảo công cụ miễn phí và cân đối ngân sách.</p>
+                <span class="student-guide-eyebrow"><i class="fas fa-wallet"></i> TƯ VẤN CHỌN MÁY</span>
+                <h2 id="student-budget-title">Gợi ý PC theo ngân sách sinh viên</h2>
+                <p>Chọn mức giá phù hợp rồi xem các sản phẩm đang có trong tầm ngân sách.</p>
             </div>
-            <span class="student-guide-coupon"><i class="fas fa-ticket-alt"></i> Ưu đãi sinh viên: <strong>STUDENT15</strong></span>
         </div>
 
         <div class="student-guide-grid">
             <article class="student-guide-card">
-                <div class="student-guide-icon"><i class="fas fa-code"></i></div>
-                <span class="student-guide-tag">CNTT &amp; LẬP TRÌNH</span>
-                <h3>Máy học code</h3>
-                <p>Ưu tiên SSD NVMe và CPU đa nhân. RAM 16 GB là mức tham khảo để bắt đầu; cân nhắc 32 GB nếu thường chạy máy ảo hoặc nhiều công cụ cùng lúc.</p>
-                <div class="student-guide-links">
-                    <a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer">Visual Studio Code <i class="fas fa-external-link-alt"></i></a>
-                    <a href="https://education.github.com/pack" target="_blank" rel="noopener noreferrer">GitHub Student Pack <i class="fas fa-external-link-alt"></i></a>
-                </div>
-                <button type="button" onclick="filterAndScroll('it')">Xem sản phẩm CNTT</button>
+                <div class="student-guide-icon"><i class="fas fa-seedling"></i></div>
+                <span class="student-guide-tag">DƯỚI 10 TRIỆU</span>
+                <h3>Tối ưu chi phí</h3>
+                <p>Phù hợp nâng cấp từng phần hoặc bổ sung phụ kiện cho học tập, Office và tác vụ nhẹ. Ưu tiên SSD, RAM trước khi thay cả bộ máy.</p>
+                <button type="button" onclick="browseBudgetRange('under-10')">Xem sản phẩm dưới 10 triệu</button>
+            </article>
+
+            <article class="student-guide-card">
+                <div class="student-guide-icon"><i class="fas fa-laptop-code"></i></div>
+                <span class="student-guide-tag">10 - 25 TRIỆU</span>
+                <h3>Học tập &amp; lập trình</h3>
+                <p>Phù hợp học tập, làm code và đồ án phổ thông. Có thể ưu tiên SSD NVMe, CPU đa nhân và RAM từ 16 GB; chọn GPU theo phần mềm cần dùng.</p>
+                <button type="button" onclick="browseBudgetRange('10-25')">Xem sản phẩm 10 - 25 triệu</button>
             </article>
 
             <article class="student-guide-card">
                 <div class="student-guide-icon"><i class="fas fa-brain"></i></div>
-                <span class="student-guide-tag">AI &amp; DỮ LIỆU</span>
-                <h3>Thử trước khi nâng cấp</h3>
-                <p>Với bài tập nhỏ, có thể dùng môi trường notebook trực tuyến trước khi đầu tư GPU. Nếu xử lý dữ liệu lớn, hãy kiểm tra yêu cầu phần mềm và dung lượng RAM cần thiết.</p>
-                <div class="student-guide-links">
-                    <a href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">Google Colab <i class="fas fa-external-link-alt"></i></a>
-                </div>
-                <button type="button" onclick="filterAndScroll('ai')">Xem sản phẩm AI &amp; Data</button>
-            </article>
-
-            <article class="student-guide-card">
-                <div class="student-guide-icon"><i class="fas fa-palette"></i></div>
-                <span class="student-guide-tag">THIẾT KẾ &amp; ĐỒ HỌA</span>
-                <h3>Ưu tiên theo phần mềm</h3>
-                <p>Kiểm tra cấu hình khuyến nghị của phần mềm đang học. Đồ họa 3D thường cần GPU phù hợp; đồ án lớn có thể cần thêm RAM và màn hình hiển thị màu tốt.</p>
-                <div class="student-guide-links">
-                    <a href="https://www.blender.org/" target="_blank" rel="noopener noreferrer">Blender <i class="fas fa-external-link-alt"></i></a>
-                    <a href="https://www.figma.com/education/" target="_blank" rel="noopener noreferrer">Figma Education <i class="fas fa-external-link-alt"></i></a>
-                </div>
-                <button type="button" onclick="filterAndScroll('design')">Xem sản phẩm thiết kế</button>
-            </article>
-
-            <article class="student-guide-card student-budget-card">
-                <div class="student-guide-icon"><i class="fas fa-wallet"></i></div>
-                <span class="student-guide-tag">MẸO CHI TIÊU</span>
-                <h3>Mua vừa nhu cầu</h3>
-                <p>Chốt ngân sách trước, ưu tiên linh kiện ảnh hưởng trực tiếp đến môn học và chừa khả năng nâng cấp. Dùng mã <strong>STUDENT15</strong> khi thanh toán để thử ưu đãi sinh viên.</p>
-                <button type="button" onclick="filterAndScroll('all')">Khám phá sản phẩm</button>
+                <span class="student-guide-tag">TRÊN 25 TRIỆU</span>
+                <h3>Đồ họa, kỹ thuật &amp; AI</h3>
+                <p>Dành cho nhu cầu dựng hình, xử lý dữ liệu hoặc chạy nhiều máy ảo. Cân đối CPU, GPU và RAM theo yêu cầu phần mềm của môn học.</p>
+                <button type="button" onclick="browseBudgetRange('above-25')">Xem sản phẩm trên 25 triệu</button>
             </article>
         </div>
-        <p class="student-guide-note">Thông số chỉ mang tính tham khảo; hãy đối chiếu yêu cầu môn học, phần mềm và chính sách ưu đãi hiện hành trước khi mua.</p>
+        <p class="student-guide-note">Mức giá lọc theo giá bán hiện tại; hãy kiểm tra cấu hình chi tiết và yêu cầu phần mềm trước khi chọn mua.</p>
     </section>
 
     <div class="main-container">
