@@ -1212,6 +1212,90 @@ body.dark-theme [style*="color: #1e293b"], body.dark-theme [style*="color:#1e293
     line-height: 1.5;
 }
 
+.wallet-demo-topup {
+    margin-top: 18px;
+    padding: 18px;
+    border: 1px dashed #8b5cf6;
+    border-radius: 12px;
+    background: #f5f3ff;
+}
+
+.wallet-demo-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.wallet-demo-heading h3 {
+    margin: 0;
+    color: #5b21b6;
+    font-size: 17px;
+}
+
+.wallet-demo-badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #6d28d9;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.wallet-demo-topup > p {
+    margin-bottom: 14px;
+    color: #5b556b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.wallet-demo-topup label {
+    display: block;
+    margin-bottom: 7px;
+    color: #4c1d95;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.wallet-demo-form {
+    display: flex;
+    gap: 10px;
+}
+
+.wallet-demo-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid #c4b5fd;
+    border-radius: 8px;
+    background: white;
+    color: #1e293b;
+    font: inherit;
+}
+
+.wallet-demo-form button {
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #6d28d9;
+    color: white;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.wallet-demo-form button:hover {
+    background: #5b21b6;
+}
+
+.wallet-demo-form button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
 body.dark-theme .wallet-payment-option {
     border-color: #444;
     background: #222;
@@ -1222,6 +1306,20 @@ body.dark-theme .wallet-deposit-heading p {
     color: #cbd5e1;
 }
 
+body.dark-theme .wallet-demo-topup {
+    border-color: #7c3aed;
+    background: #241a35;
+}
+
+body.dark-theme .wallet-demo-heading h3,
+body.dark-theme .wallet-demo-topup label {
+    color: #ddd6fe;
+}
+
+body.dark-theme .wallet-demo-topup > p {
+    color: #c4b5fd;
+}
+
 @media (max-width: 700px) {
     .wallet-deposit-panel {
         padding: 0;
@@ -1229,6 +1327,14 @@ body.dark-theme .wallet-deposit-heading p {
 
     .wallet-payment-grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .wallet-demo-topup {
+        padding: 14px;
+    }
+
+    .wallet-demo-form {
+        flex-direction: column;
     }
 }
 

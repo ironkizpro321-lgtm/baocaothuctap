@@ -1449,7 +1449,7 @@ function openDepositModal() {
             <div class="wallet-deposit-heading">
                 <i class="fas fa-wallet"></i>
                 <h2>NẠP TIỀN VÀO VÍ</h2>
-                <p>Quét một trong các mã QR bên dưới để chuyển khoản.</p>
+                <p>Chọn chuyển khoản thật hoặc nạp số dư ảo để thuyết trình.</p>
             </div>
             <div class="wallet-payment-grid">
                 <section class="wallet-payment-option">
@@ -1467,8 +1467,81 @@ function openDepositModal() {
                     <p>Quét mã QR bằng ứng dụng MoMo để chuyển tiền.</p>
                 </section>
             </div>
-            <p class="wallet-payment-notice"><strong>Lưu ý:</strong> Số dư ví không tự tăng sau khi quét mã. Admin sẽ cộng tiền sau khi xác nhận giao dịch.</p>
+            <p class="wallet-payment-notice"><strong>Lưu ý:</strong> Chuyển khoản ngân hàng/MoMo vẫn cần Admin xác nhận. Mục bên dưới chỉ tạo số dư ảo cho demo.</p>
+            <section class="wallet-demo-topup">
+                <div class="wallet-demo-heading">
+                    <span class="wallet-demo-badge">DEMO</span>
+                    <h3>Nạp số dư ảo</h3>
+                </div>
+                <p>Số dư demo được lưu trong Firebase của tài khoản này để tiện thuyết trình. Đây không phải tiền thật.</p>
+                <form onsubmit="event.preventDefault(); demoTopUpWallet()">
+                    <label for="demo-topup-amount">Số tiền muốn cộng (VNĐ)</label>
+                    <div class="wallet-demo-form">
+                        <input id="demo-topup-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="Ví dụ: 500000" required>
+                        <button id="demo-topup-submit" type="submit"><i class="fas fa-plus-circle"></i> CỘNG TIỀN DEMO</button>
+                    </div>
+                </form>
+            </section>
         </div>`;
+}
+
+async function demoTopUpWallet() {
+    if (!isLoggedIn || !currentUser || !currentUser.uid) {
+        showToast("Vui lòng đăng nhập để nạp số dư demo.", "error");
+        return;
+    }
+
+    const amountInput = document.getElementById('demo-topup-amount');
+    const submitButton = document.getElementById('demo-topup-submit');
+    const amount = Number(amountInput ? amountInput.value : NaN);
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+        showToast("Số tiền demo phải là số nguyên dương hợp lệ.", "error");
+        return;
+    }
+
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ĐANG LƯU...';
+    }
+
+    const userRef = db.collection('users').doc(currentUser.uid);
+    try {
+        const updatedWallet = await db.runTransaction(async (transaction) => {
+            const userDoc = await transaction.get(userRef);
+            if (!userDoc.exists) throw new Error("Không tìm thấy dữ liệu tài khoản.");
+
+            const userData = userDoc.data();
+            const currentBalance = Number(userData.userBalance) || 0;
+            const newBalance = currentBalance + amount;
+            if (!Number.isSafeInteger(newBalance)) throw new Error("Số dư vượt giới hạn hợp lệ.");
+
+            const entry = {
+                date: new Date().toLocaleString('vi-VN'),
+                type: 'Nạp demo',
+                amount,
+                description: 'Số dư ảo dùng cho thuyết trình'
+            };
+            const newHistory = [entry, ...(Array.isArray(userData.balanceHistory) ? userData.balanceHistory : [])];
+
+            transaction.update(userRef, {
+                userBalance: newBalance,
+                balanceHistory: newHistory
+            });
+
+            return { userBalance: newBalance, balanceHistory: newHistory };
+        });
+
+        userBalance = updatedWallet.userBalance;
+        balanceHistory = updatedWallet.balanceHistory;
+        updateAuthUI();
+        showBalanceHistory();
+        showToast(`Đã cộng ${amount.toLocaleString()}đ số dư DEMO vào ví.`, "success");
+    } catch (error) {
+        console.error("Lỗi khi cộng số dư demo:", error);
+        showToast("Không thể lưu số dư demo lên Firebase. Vui lòng kiểm tra kết nối và Firestore Rules.", "error");
+    } finally {
+        if (submitButton) submitButton.disabled = false;
+    }
 }
 
 // --- 6. GIỎ HÀNG ---
