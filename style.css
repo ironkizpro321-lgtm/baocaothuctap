@@ -2133,3 +2133,225 @@ body.admin-mode #admin-view {
         font-size: 14px;
     }
 }
+
+.student-guide {
+    max-width: 1400px;
+    margin: 20px auto 28px;
+    padding: 26px clamp(16px, 4vw, 36px);
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    scroll-margin-top: 24px;
+}
+
+.student-guide-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.student-guide-eyebrow {
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.student-guide-header h2 {
+    margin: 7px 0;
+    color: #1e293b;
+    font-size: clamp(20px, 2.5vw, 28px);
+}
+
+.student-guide-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.student-guide-coupon {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    border: 1px dashed #16a34a;
+    border-radius: 9px;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 13px;
+}
+
+.student-guide-coupon strong {
+    letter-spacing: 0.04em;
+}
+
+.student-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.student-guide-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.student-guide-card:hover {
+    transform: translateY(-3px);
+    border-color: #fecaca;
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+}
+
+.student-guide-icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    margin-bottom: 14px;
+    border-radius: 11px;
+    background: #fff1f2;
+    color: var(--primary);
+    font-size: 18px;
+}
+
+.student-guide-tag {
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.student-guide-card h3 {
+    margin: 7px 0;
+    color: #1e293b;
+    font-size: 17px;
+}
+
+.student-guide-card p {
+    margin: 0 0 12px;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.student-guide-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: auto 0 14px;
+    padding-top: 2px;
+}
+
+.student-guide-links a {
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.student-guide-links a:hover {
+    text-decoration: underline;
+}
+
+.student-guide-links i {
+    margin-left: 3px;
+    font-size: 10px;
+}
+
+.student-guide-card > button {
+    width: 100%;
+    margin-top: auto;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 7px;
+    background: #f1f5f9;
+    color: #334155;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    transition: background 0.2s, color 0.2s;
+}
+
+.student-guide-card > button:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.student-budget-card {
+    border-color: #bbf7d0;
+    background: linear-gradient(160deg, #f0fdf4, #fff);
+}
+
+.student-budget-card .student-guide-icon {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.student-budget-card > button {
+    background: #15803d;
+    color: white;
+}
+
+.student-guide-note {
+    margin: 16px 0 0;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+body.dark-theme .student-guide {
+    border-color: #374151;
+    background: #1f2937;
+}
+
+body.dark-theme .student-guide-header h2,
+body.dark-theme .student-guide-card h3 {
+    color: #f1f5f9;
+}
+
+body.dark-theme .student-guide-header p,
+body.dark-theme .student-guide-card p,
+body.dark-theme .student-guide-note {
+    color: #cbd5e1;
+}
+
+body.dark-theme .student-guide-card {
+    border-color: #475569;
+    background: #111827;
+}
+
+body.dark-theme .student-budget-card {
+    border-color: #166534;
+    background: linear-gradient(160deg, #13291c, #111827);
+}
+
+@media (max-width: 1100px) {
+    .student-guide-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .student-guide {
+        margin: 14px 15px 20px;
+        padding: 18px 14px;
+    }
+
+    .student-guide-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .student-guide-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
