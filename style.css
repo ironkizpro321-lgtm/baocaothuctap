@@ -788,7 +788,6 @@ body.dark-theme {
 body.dark-theme .card,
 body.dark-theme .sidebar,
 body.dark-theme .promo-block,
-body.dark-theme .quick-categories,
 body.dark-theme .sub-nav,
 body.dark-theme .modal-content,
 body.dark-theme .search-box,
@@ -800,8 +799,7 @@ body.dark-theme footer {
 
 body.dark-theme .sub-nav button, body.dark-theme .sidebar-item, body.dark-theme .footer-col p { color: #cbd5e1 !important; }
 body.dark-theme .sub-nav button:hover, body.dark-theme .sidebar-item:hover { background-color: #333 !important; color: var(--primary) !important; }
-body.dark-theme .cat-item span, body.dark-theme .card-info h3, body.dark-theme .promo-title { color: #f1f5f9 !important; }
-body.dark-theme .cat-icon { background-color: #2a2a2a !important; border-color: #444 !important; }
+body.dark-theme .card-info h3, body.dark-theme .promo-title { color: #f1f5f9 !important; }
 body.dark-theme .price-filter-group select { background-color: #2a2a2a !important; color: #f1f5f9 !important; border-color: #444 !important; }
 body.dark-theme .search-box input { background-color: #1e1e1e !important; color: white !important; }
 body.dark-theme .modal-content input, body.dark-theme .modal-content select, body.dark-theme .modal-content textarea { background-color: #2a2a2a !important; color: white !important; border-color: #444 !important; }
