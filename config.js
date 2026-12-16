@@ -73,7 +73,11 @@ let systemNotice = ''; // Lưu thông báo hệ thống, sẽ được tải t�
 async function syncProducts() {
     // Đồng bộ toàn bộ danh sách sản phẩm (bao gồm đánh giá) lên Firebase
     try {
-        await db.collection('settings').doc('products').set({ list: products });
+        await db.collection('settings').doc('products').set({
+            list: products,
+            catalogSeedVersion: DEFAULT_PRODUCT_CATALOG_VERSION,
+            catalogImageVersion: DEFAULT_PRODUCT_IMAGE_VERSION
+        });
         return true;
     } catch (error) {
         console.error("Lỗi đồng bộ sản phẩm:", error);

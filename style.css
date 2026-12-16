@@ -301,6 +301,19 @@ body {
     font-size: 12px;
     margin-top: 4px;
 }
+.product-demo-price-label {
+    display: block;
+    margin-top: 7px;
+    color: #92400e;
+    font-size: 11px;
+    font-weight: 700;
+}
+.product-demo-price-note {
+    margin: -12px 0 16px;
+    color: #92400e;
+    font-size: 13px;
+    font-weight: 700;
+}
 .product-rating {
     color: #fbbf24;
     font-size: 13px;
@@ -2245,6 +2258,11 @@ body.dark-theme .category-results-heading h2 {
 body.dark-theme .category-page-heading div > span,
 body.dark-theme .category-results-heading span {
     color: #cbd5e1;
+}
+
+body.dark-theme .product-demo-price-label,
+body.dark-theme .product-demo-price-note {
+    color: #fbbf24;
 }
 
 body.dark-theme .category-page-icon {

@@ -294,13 +294,18 @@ function setupAuthListener() {
 function setupProductListener() {
     db.collection('settings').doc('products').onSnapshot(doc => {
         if (doc.exists && Array.isArray(doc.data().list)) {
-            const result = mergeDefaultProductsForMissingMajors(doc.data().list);
-            products = result.products;
+            const productSettings = doc.data();
+            const seedNewCatalog = Number(productSettings.catalogSeedVersion || 0) < DEFAULT_PRODUCT_CATALOG_VERSION;
+            const refreshCatalogImages = Number(productSettings.catalogImageVersion || 0) < DEFAULT_PRODUCT_IMAGE_VERSION;
+            const result = mergeDefaultProductsForMissingMajors(productSettings.list, seedNewCatalog);
+            products = refreshCatalogImages
+                ? refreshCatalogProductImages(result.products)
+                : result.products;
             localStorage.setItem('all_products', JSON.stringify(products));
             handleFilterAndSort();
             renderPromotions();
 
-            if (result.addedCount > 0 || result.removedCount > 0) {
+            if (seedNewCatalog || refreshCatalogImages || result.addedCount > 0 || result.removedCount > 0) {
                 pendingProductSeedSync = true;
                 if (isAdmin) {
                     syncProducts().then(saved => {
@@ -309,8 +314,8 @@ function setupProductListener() {
                 }
             }
         } else {
-            const result = mergeDefaultProductsForMissingMajors(products);
-            products = result.products;
+            const result = mergeDefaultProductsForMissingMajors(products, true);
+            products = refreshCatalogProductImages(result.products);
             localStorage.setItem('all_products', JSON.stringify(products));
             pendingProductSeedSync = true;
             handleFilterAndSort();

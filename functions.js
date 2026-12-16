@@ -213,7 +213,10 @@ function renderProducts(data) {
             <div class="card-info">
                 <h3 class="product-name" onclick="showProductDetail(${p.id})">${name}</h3>
                 ${getStarRatingHTML(productData)}
-                <div class="product-price">${getProductPriceHTML(productData)}</div>
+                <div class="product-price">
+                    ${getProductPriceHTML(productData)}
+                    ${p.isDemoPrice ? '<span class="product-demo-price-label">Giá demo / tham khảo</span>' : ''}
+                </div>
                 <div class="card-actions">
                     <button class="btn-add-cart" onclick="addToCart(${p.id})"><i class="fas fa-cart-plus"></i> Thêm vào giỏ</button>
                     <button class="btn-detail" onclick="showProductDetail(${p.id})">Chi tiết</button>
@@ -533,6 +536,11 @@ async function handleEditProduct(e, id) {
         details: document.getElementById('edit-prod-details').value.trim(),
         isBestSeller: document.getElementById('edit-prod-bestseller').checked
     };
+
+    if (!/^https?:\/\//i.test(updatedData.img)) {
+        showToast("❌ Vui lòng nhập URL ảnh trực tuyến bắt đầu bằng http:// hoặc https://.", "error");
+        return;
+    }
  
     const isFlash = document.getElementById('edit-prod-flash').checked;
     updatedData.isFlashSale = isFlash;
@@ -590,6 +598,10 @@ async function adminAddProduct(e) {
 
     if (!name || !category || isNaN(price) || !img || !desc) {
         showToast("❌ Vui lòng điền đầy đủ thông tin!", "error");
+        return;
+    }
+    if (!/^https?:\/\//i.test(img)) {
+        showToast("❌ Vui lòng nhập URL ảnh trực tuyến bắt đầu bằng http:// hoặc https://.", "error");
         return;
     }
 
@@ -2137,6 +2149,7 @@ function showProductDetail(id) {
                 <span style="color: #94a3b8; font-size: 13px; font-weight: bold;">(${avgRating} / 5.0) - ${reviewCount} đánh giá</span>
             </div>
             <p style="color: #ef4444; font-size: 36px; font-weight: 900; margin-bottom: 20px;">${product.price.toLocaleString()}đ</p>
+            ${product.isDemoPrice ? '<p class="product-demo-price-note">Giá demo / tham khảo, không phải báo giá hiện hành.</p>' : ''}
             <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 14px 16px; margin: -8px 0 20px;">
                 <div style="font-weight: 800; color: #15803d; margin-bottom: 5px;"><i class="fas fa-graduation-cap"></i> ƯU ĐÃI SINH VIÊN - GIẢM 15%</div>
                 <div style="font-size: 14px; color: #166534; margin-bottom: 10px;">Nhập mã <b>STUDENT15</b> để giảm 15% tổng giỏ hàng. Riêng sản phẩm này sẽ giảm khoảng ${Math.round(product.price * 0.15).toLocaleString()}đ nếu mua lẻ.</div>
