@@ -74,13 +74,13 @@ function renderPromotions() {
 
     const bestSellerData = products.filter(p => p && p.isBestSeller);
     bestList.innerHTML = bestSellerData.map(p => {
-        const name = p.name || 'Sản phẩm TechStore';
+        const name = p.name || 'Sản phẩm PC & linh kiện PC';
         const price = p.price || 0;
         return `
         <div class="card card-bestseller">
             <div class="sticker-bestseller"><i class="fas fa-fire"></i> BÁN CHẠY</div>
             <div class="card-img" onclick="showProductDetail(${p.id})">
-                <img src="${p.img ? p.img.trim() : ''}" alt="${name}" onerror="this.src='https://placehold.co/400x400?text=TechStore'">
+                <img src="${p.img ? p.img.trim() : ''}" alt="${name}" onerror="this.src='https://placehold.co/400x400?text=PC+%26+Linh+Kien+PC'">
             </div>
             <div class="card-info">
                 <h3 class="product-name" onclick="showProductDetail(${p.id})">${name}</h3>
@@ -121,7 +121,7 @@ function renderFlashSale(isInitialRender = false) {
             <div class="card card-flashsale">
                 <div class="sticker-flashsale"><i class="fas fa-bolt"></i> -${percent}%</div>
                 <div class="card-img" onclick="showProductDetail(${p.id})">
-                    <img src="${p.img ? p.img.trim() : ''}" alt="${p.name}" onerror="this.src='https://placehold.co/400x400?text=TechStore'">
+                    <img src="${p.img ? p.img.trim() : ''}" alt="${p.name}" onerror="this.src='https://placehold.co/400x400?text=PC+%26+Linh+Kien+PC'">
                 </div>
                 <div class="card-info">
                     <h3 class="product-name" onclick="showProductDetail(${p.id})">${p.name}</h3>
@@ -197,7 +197,7 @@ function renderProducts(data) {
     }
 
     list.innerHTML = validData.map(p => {
-        const name = p.name || 'Sản phẩm TechStore';
+        const name = p.name || 'Sản phẩm PC & linh kiện PC';
         const price = p.price || 0;
         // Tạo một object sạch để truyền vào các hàm helper
         const productData = { ...p, name, price };
@@ -208,7 +208,7 @@ function renderProducts(data) {
         <div class="card">
             ${getProductStickersHTML(productData)}
             <div class="card-img" onclick="showProductDetail(${p.id})">
-                <img src="${finalImg}" alt="${name}" onerror="this.onerror=null;this.src='https://placehold.co/400x400?text=TechStore';">
+                <img src="${finalImg}" alt="${name}" onerror="this.onerror=null;this.src='https://placehold.co/400x400?text=PC+%26+Linh+Kien+PC';">
             </div>
             <div class="card-info">
                 <h3 class="product-name" onclick="showProductDetail(${p.id})">${name}</h3>
@@ -757,7 +757,7 @@ async function showAdminPanel(tab = 'dashboard') {
 
             <div style="background: #fffbeb; border: 1px solid #fde68a; padding: 25px; border-radius: 12px; color: #92400e; line-height: 1.8;">
                 <h3 style="margin-bottom: 10px; color: #b45309;"><i class="fas fa-lightbulb"></i> Tính năng quản lý trực quan</h3>
-                <p>TechStore được thiết kế cho phép Admin thao tác trực tiếp trên giao diện trang chủ để có cái nhìn thực tế nhất về sản phẩm (What you see is what you get).</p>
+                <p>Website PC & linh kiện PC cho phép Admin thao tác trực tiếp trên giao diện trang chủ để có cái nhìn thực tế nhất về sản phẩm (What you see is what you get).</p>
                 <p style="margin-top: 10px;">Vui lòng đóng bảng Admin này và cuộn ra trang chủ. Dưới mỗi sản phẩm (nếu đang ở quyền Admin) sẽ xuất hiện 2 công cụ:</p>
                 <ul style="margin-left: 20px; margin-top: 10px;">
                     <li style="margin-bottom: 5px;"><b style="color: #ea580c;">SỬA:</b> Cho phép bạn thay đổi toàn bộ thông tin (Tên, Ảnh, Giá, Mô tả) hoặc thiết lập Flash Sale.</li>
@@ -1516,7 +1516,7 @@ async function confirmFinal() {
                 <i class="fas fa-check"></i>
             </div>
             <h2 style="color: #10b981; margin-bottom: 10px; font-size: 28px;">ĐẶT HÀNG THÀNH CÔNG!</h2>
-            <p style="color: #64748b; font-size: 16px; margin-bottom: 5px;">Cảm ơn bạn đã tin tưởng và mua sắm tại TechStore.</p>
+            <p style="color: #64748b; font-size: 16px; margin-bottom: 5px;">Cảm ơn bạn đã tin tưởng và mua sắm tại PC & Linh kiện PC.</p>
             <p style="color: #1e293b; font-weight: bold; font-size: 18px; margin-bottom: 30px;">Mã đơn hàng của bạn: <span style="color: #ed1c24;">${orderId}</span></p>
             
             <div style="display: flex; gap: 15px; justify-content: center;">
@@ -1786,11 +1786,11 @@ function renderProductReviews(productId, page) {
         const adminReplyBtn = isAdmin ? `<button onclick="adminReplyReview(${product.id}, ${rev.originalIndex})" style="background: transparent; color: #3b82f6; border: none; cursor: pointer; font-size: 12px; margin-left: 10px;" title="Phản hồi bình luận này"><i class="fas fa-reply"></i> Phản hồi</button>` : '';
         
         const hasBought = allUsers.flatMap(u => u.purchaseHistory || []).some(order => order.username === rev.username && !order.status.includes('hủy') && order.items.some(item => item.id === product.id));
-        const verifiedBadge = hasBought ? `<span style="background: #dcfce7; color: #15803d; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 8px; font-weight: bold; border: 1px solid #bbf7d0;"><i class="fas fa-check-circle"></i> Đã mua hàng tại TechStore</span>` : '';
+        const verifiedBadge = hasBought ? `<span style="background: #dcfce7; color: #15803d; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 8px; font-weight: bold; border: 1px solid #bbf7d0;"><i class="fas fa-check-circle"></i> Đã mua hàng tại PC & Linh kiện PC</span>` : '';
 
         const replyHtml = rev.adminReply ? `
             <div style="margin-top: 10px; background: #eff6ff; padding: 12px; border-radius: 6px; border-left: 4px solid #3b82f6;">
-                <div style="font-weight: bold; font-size: 13px; color: #1e40af; margin-bottom: 4px;"><i class="fas fa-headset"></i> Quản trị viên TechStore</div>
+                <div style="font-weight: bold; font-size: 13px; color: #1e40af; margin-bottom: 4px;"><i class="fas fa-headset"></i> Quản trị viên PC & Linh kiện PC</div>
                 <p style="font-size: 14px; color: #1e3a8a; margin: 0; line-height: 1.5;">${escapeHTML(rev.adminReply)}</p>
             </div>` : '';
 

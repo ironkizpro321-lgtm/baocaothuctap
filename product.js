@@ -1,5 +1,5 @@
 // ==========================================
-// TẠO DỮ LIỆU SẢN PHẨM THEO NGÀNH HỌC & THƯƠNG HIỆU (TECHSTORE)
+// TẠO DỮ LIỆU SẢN PHẨM THEO NGÀNH HỌC & THƯƠNG HIỆU
 // ==========================================
 
 function buildDefaultProducts() {
@@ -312,13 +312,13 @@ function normalizeProductList(rawProducts) {
                 id: numericId,
                 category: cat,
                 major: maj,
-                name: String(p.name || 'Sản phẩm TechStore'),
+                name: String(p.name || 'Sản phẩm PC & linh kiện PC'),
                 price: price,
                 oldPrice: oldPrice && oldPrice > price ? oldPrice : null,
                 isBestSeller: Boolean(p.isBestSeller),
                 isFlashSale: Boolean(p.isFlashSale),
                 img: p.img || 'images/pc-i5.jpg',
-                desc: p.desc || 'Sản phẩm công nghệ TechStore chính hãng.',
+                desc: p.desc || 'Sản phẩm PC và linh kiện PC chính hãng.',
                 details: String(p.details || ''),
                 reviews: Array.isArray(p.reviews) ? p.reviews : []
             };
@@ -382,4 +382,4 @@ try {
 products = mergeDefaultProductsForMissingMajors(products).products;
 localStorage.setItem('all_products', JSON.stringify(products));
 
-console.log('✅ PRODUCT LIST READY - TECHSTORE CATALOG LOADED (' + products.length + ' sản phẩm)');
+console.log('✅ DANH SÁCH PC & LINH KIỆN PC ĐÃ TẢI (' + products.length + ' sản phẩm)');

@@ -166,7 +166,7 @@ function sendChatMessage() {
     setTimeout(() => {
         const typingElem = document.getElementById(typingId);
         if(typingElem) typingElem.remove();
-        messagesContainer.innerHTML += `<div class="chat-msg bot">Cảm ơn bạn đã liên hệ TechStore! Hiện tại tư vấn viên đang bận, chúng tôi sẽ phản hồi sớm nhất hoặc vui lòng gọi Hotline 1800 1234.</div>`;
+        messagesContainer.innerHTML += `<div class="chat-msg bot">Cảm ơn bạn đã liên hệ PC & Linh kiện PC! Hiện tại tư vấn viên đang bận, chúng tôi sẽ phản hồi sớm nhất hoặc vui lòng gọi Hotline 1800 1234.</div>`;
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }, 1500);
 }
