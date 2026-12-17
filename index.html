@@ -271,6 +271,12 @@
     <div class="hero-section">
         <div class="main-slider">
             <img src="https://images.unsplash.com/photo-1600861194942-f883de0dfe96?q=80&w=1470&auto=format&fit=crop" id="slider-img" alt="Quảng cáo chính" onclick="filterAndScroll('pc')" style="cursor: pointer;">
+            <div class="hero-copy">
+                <span class="hero-eyebrow"><i class="fas fa-bolt"></i> NÂNG TẦM TRẢI NGHIỆM</span>
+                <h1>Hiệu năng vượt trội.<br><span>Chiến game hết mình.</span></h1>
+                <p>Chọn PC và linh kiện phù hợp với nhu cầu của bạn.</p>
+                <button type="button" onclick="filterAndScroll('pc')">Khám phá PC Gaming <i class="fas fa-arrow-right"></i></button>
+            </div>
             <div class="slider-controls">
                 <button onclick="prevSlide()"><i class="fas fa-chevron-left"></i></button>
                 <button onclick="nextSlide()"><i class="fas fa-chevron-right"></i></button>
@@ -280,6 +286,13 @@
             <img src="https://images.unsplash.com/photo-1605236453806-6ff36851218e?q=80&w=500&auto=format&fit=crop" id="side-img-1" alt="Banner phụ 1" onclick="filterAndScroll('network')" style="cursor: pointer;">
             <img src="https://images.unsplash.com/photo-1595225476474-87563907a212?q=80&w=500&auto=format&fit=crop" id="side-img-2" alt="Banner phụ 2" onclick="filterAndScroll('design')" style="cursor: pointer;">
         </div>
+    </div>
+
+    <div class="store-benefits" aria-label="Dịch vụ cửa hàng">
+        <div><i class="fas fa-shield-alt"></i><span><strong>An tâm mua sắm</strong><small>Sản phẩm chính hãng</small></span></div>
+        <div><i class="fas fa-truck-fast"></i><span><strong>Giao hàng nhanh</strong><small>Đóng gói cẩn thận</small></span></div>
+        <div><i class="fas fa-headset"></i><span><strong>Tư vấn tận tâm</strong><small>Hỗ trợ chọn cấu hình</small></span></div>
+        <div><i class="fas fa-rotate-left"></i><span><strong>Đổi trả dễ dàng</strong><small>Chính sách minh bạch</small></span></div>
     </div>
 
     <section id="student-budget" class="student-guide" aria-labelledby="student-budget-title">
@@ -345,6 +358,13 @@
                 </div>
             </div>
 
+            <div class="product-catalog-heading">
+                <div>
+                    <span><i class="fas fa-microchip"></i> CỬA HÀNG CÔNG NGHỆ</span>
+                    <h2>Khám phá sản phẩm</h2>
+                </div>
+                <p>Tìm thiết bị phù hợp cho học tập, công việc và giải trí.</p>
+            </div>
             <main id="product-list" class="product-grid"></main>
             <div id="pagination-controls" class="pagination"></div>
         </div>
