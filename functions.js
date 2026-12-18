@@ -502,7 +502,7 @@ function openEditProductModal(id) {
                         <option value="design" ${product.category === 'design' ? 'selected' : ''}>Thiết kế</option>
                     </select>
                     <input type="number" id="edit-prod-price" value="${product.price}" placeholder="Giá bán" required min="0" style="padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
-                    <input type="text" id="edit-prod-img" value="${product.img}" placeholder="Link ảnh" required style="padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                    <input type="text" id="edit-prod-img" value="${product.img}" placeholder="Link ảnh (để trống để giữ ảnh hiện tại)" style="padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
                 </div>
                 <textarea id="edit-prod-desc" placeholder="Mô tả sản phẩm" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 15px; height: 80px;">${product.desc || ''}</textarea>
                 <textarea id="edit-prod-details" placeholder="Chi tiết sản phẩm / thông số kỹ thuật" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 15px; height: 120px;">${escapeHTML(product.details || '')}</textarea>
@@ -526,22 +526,23 @@ async function handleEditProduct(e, id) {
 
     // Tạo một bản sao để cập nhật, tránh thay đổi state cục bộ trực tiếp
     const catValue = document.getElementById('edit-prod-cat').value;
+    const imageInput = document.getElementById('edit-prod-img').value.trim();
+    if (imageInput && resolveProductImage(imageInput, catValue) !== imageInput) {
+        showToast("❌ Vui lòng nhập URL ảnh http:// hoặc https://, hoặc đường dẫn ảnh trong thư mục images/.", "error");
+        return;
+    }
+
     const updatedData = {
         name: document.getElementById('edit-prod-name').value.trim(),
         category: catValue,
         major: catValue,
         price: parseInt(document.getElementById('edit-prod-price').value),
-        img: document.getElementById('edit-prod-img').value.trim(),
+        img: resolveProductImage(imageInput || product.img, catValue),
         desc: document.getElementById('edit-prod-desc').value.trim(),
         details: document.getElementById('edit-prod-details').value.trim(),
         isBestSeller: document.getElementById('edit-prod-bestseller').checked
     };
 
-    if (!/^https?:\/\//i.test(updatedData.img)) {
-        showToast("❌ Vui lòng nhập URL ảnh trực tuyến bắt đầu bằng http:// hoặc https://.", "error");
-        return;
-    }
- 
     const isFlash = document.getElementById('edit-prod-flash').checked;
     updatedData.isFlashSale = isFlash;
     if (isFlash) {
@@ -596,12 +597,12 @@ async function adminAddProduct(e) {
     const isFlashSale = document.getElementById('add-prod-flash').checked;
     const isBestSeller = document.getElementById('add-prod-bestseller').checked;
 
-    if (!name || !category || isNaN(price) || !img || !desc) {
+    if (!name || !category || isNaN(price) || !desc) {
         showToast("❌ Vui lòng điền đầy đủ thông tin!", "error");
         return;
     }
-    if (!/^https?:\/\//i.test(img)) {
-        showToast("❌ Vui lòng nhập URL ảnh trực tuyến bắt đầu bằng http:// hoặc https://.", "error");
+    if (img && resolveProductImage(img, category) !== img) {
+        showToast("❌ Vui lòng nhập URL ảnh http:// hoặc https://, hoặc đường dẫn ảnh trong thư mục images/.", "error");
         return;
     }
 
@@ -613,7 +614,7 @@ async function adminAddProduct(e) {
         name: name,
         price: price,
         oldPrice: isFlashSale ? price + Math.floor(price * 0.15) : null,
-        img: img,
+        img: resolveProductImage(img, category),
         desc: desc,
         details: details,
         isFlashSale: isFlashSale,
@@ -963,7 +964,7 @@ async function showAdminPanel(tab = 'dashboard') {
                             <option value="design">Thiết kế</option>
                         </select>
                         <input type="number" id="add-prod-price" placeholder="Giá bán (VNĐ)" required min="0" style="padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
-                        <input type="text" id="add-prod-img" placeholder="Link ảnh (URL)" required style="padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                        <input type="text" id="add-prod-img" placeholder="Link ảnh (không bắt buộc)" style="padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
                     </div>
                     <textarea id="add-prod-desc" placeholder="Mô tả sản phẩm" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 15px; height: 80px;"></textarea>
                     <textarea id="add-prod-details" placeholder="Chi tiết sản phẩm / thông số kỹ thuật" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 15px; height: 120px;"></textarea>
